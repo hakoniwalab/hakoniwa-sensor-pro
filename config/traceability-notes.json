@@ -135,6 +135,14 @@
     "SEN-MAG-220": {
       "status": "review",
       "note": "R-03, see docs/reviews.md"
+    },
+    "RCP-200": {
+      "status": "host",
+      "note": "Host rule: when a host uses a registered provider (hakoniwa-robot-runtime's sensor stage)"
+    },
+    "RCP-210": {
+      "status": "host",
+      "note": "Host rule: at most one provider per physics world (hakoniwa-robot-runtime's sensor registry)"
     }
   }
 }

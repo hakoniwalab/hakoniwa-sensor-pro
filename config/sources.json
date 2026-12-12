@@ -12,7 +12,7 @@
       "visibility": "public",
       "checkout": "../hakoniwa-sensor-adapter",
       "revision": "dd0b23bca54c756fc9fc20e4edb0a54458abd3ab",
-      "specification_revision": "a68186d7aa3d208e20d95bbc766dd09a8754ae90"
+      "specification_revision": "dd0b23bca54c756fc9fc20e4edb0a54458abd3ab"
     },
     "drone-core": {
       "repository": "toppers/hakoniwa-drone-core",

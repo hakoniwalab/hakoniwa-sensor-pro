@@ -91,7 +91,7 @@ The result of the last run on each platform, by sensor and stage (written by `to
 ### linux-x64
 
 - Run: 2026-11-20 23:31 UTC — 275 of 275 tests passed
-- Binary set built 2026-11-20T23:17:35Z from implementation `cd417069`, IMU and GNSS models `2732fc53`, interface (hakoniwa-sensor-adapter) `a68186d7`
+- Binary set built 2026-11-20T23:17:35Z from implementation `cd417069`, drone-pro `2732fc53`, interface (hakoniwa-sensor-adapter) `a68186d7`
 - Toolchain: c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
 - Binary set: MANIFEST.json sha256 `99454654cf96b727074359bc3bb18c2ed0ed6318b81ba9ef4c9ebf598fdd5cb0` (every file checked against it before the run)
 
@@ -114,7 +114,7 @@ Passed / run. Common: the implementation descriptor, the MuJoCo ray caster and i
 ### macos-arm64
 
 - Run: 2026-11-20 23:12 UTC — 275 of 275 tests passed
-- Binary set built 2026-11-20T23:12:08Z from implementation `cd417069`, IMU and GNSS models `2732fc53`, interface (hakoniwa-sensor-adapter) `a68186d7`
+- Binary set built 2026-11-20T23:12:08Z from implementation `cd417069`, drone-pro `2732fc53`, interface (hakoniwa-sensor-adapter) `a68186d7`
 - Toolchain: Apple clang version 21.0.0 (clang-2100.4.1.1)
 - Binary set: MANIFEST.json sha256 `a91aa42c0e97ee94e25bf4099ebec46e46e1c1abe858db9230e4a73c1818315e` (every file checked against it before the run)
 
@@ -158,6 +158,7 @@ Every requirement of the specification, how it is checked, and the result on eac
 | [Magnetometer](docs/traceability.md#magnetometer) | 44 | 23 | 23 | host requirement 20, code review 1 |
 | [Barometer](docs/traceability.md#barometer) | 41 | 28 | 28 | host requirement 13 |
 | [GPS](docs/traceability.md#gps) | 42 | 29 | 29 | host requirement 13 |
+| [Ray caster provider](docs/traceability.md#ray-caster-provider) | 18 | 16 | 0 | host requirement 2 |
 
 Passed: tested requirements whose tests all passed on every platform. The reason for each requirement not tested here is in [docs/traceability.md](docs/traceability.md).
 

@@ -148,6 +148,7 @@ const char* kMixedWorld = R"(
     <geom name="terrain" type="hfield" hfield="terrain" pos="0 6 0"/>
     <geom name="roof" type="box" pos="0 0 6" size="10 10 0.1"/>
     <body name="probe" pos="0 0 1"/>
+    <body name="second_probe" pos="1 -1 2.5"/>
     <body name="cart" pos="-6 -6 0.5">
       <freejoint/>
       <geom type="box" size="0.5 0.5 0.3"/>
@@ -204,7 +205,7 @@ TEST(RayCasterProviderSpec, RefusesUnknownOrWorldMount)
     EXPECT_FALSE(error.empty());
 }
 
-// [RCP-100] [RCP-150] Over the whole sphere of directions, the hits are those of mj_ray: the same hit or
+// [RCP-020] [RCP-100] [RCP-150] Over the whole sphere of directions, the hits are those of mj_ray: the same hit or
 // no hit and geom, the distance to within kDistanceTolerance and the normal (sensor axes = world axes).
 TEST(RayCasterProviderSpec, SameHitsAsMjRay)
 {
@@ -245,6 +246,41 @@ TEST(RayCasterProviderSpec, SameHitsAsMjRay)
     EXPECT_GT(hit_count, static_cast<int>(rays.size() * 8 / 10));
     std::printf("hits %d of %zu, largest distance difference from mj_ray %.3g m\n", hit_count, rays.size(),
                 max_difference);
+}
+
+// [RCP-040] One world serves every sensor of the physics world: two casters of one world, at two mounts,
+// each give the hits of mj_ray from their own pose.
+TEST(RayCasterProviderSpec, OneWorldServesEverySensor)
+{
+    auto model = load("shared", kMixedWorld);
+    ASSERT_NE(model, nullptr);
+    auto world = make_world(*model);
+    ASSERT_NE(world, nullptr);
+    const auto rays = sphere_rays(30, 60);
+    struct Probe { const char* body; mjtNum start[3]; };
+    const Probe probes[] = {{"probe", {0, 0, 1}}, {"second_probe", {1, -1, 2.5}}};
+    std::vector<std::unique_ptr<sa::IRayCaster>> casters;
+    for (const auto& probe : probes) {
+        casters.push_back(make_caster(*world, probe.body));
+        ASSERT_NE(casters.back(), nullptr) << probe.body;
+    }
+    for (std::size_t k = 0; k < casters.size(); ++k) {
+        const auto hits = cast(*casters[k], rays);
+        const int body = mj_name2id(model->m, mjOBJ_BODY, probes[k].body);
+        for (std::size_t i = 0; i < rays.size(); ++i) {
+            const mjtNum direction[3] = {rays[i].direction.x, rays[i].direction.y, rays[i].direction.z};
+            int geom = -1;
+            mjtNum normal[3] = {0, 0, 0};
+            const mjtNum distance =
+                mj_ray(model->m, model->d, probes[k].start, direction, nullptr, 1, body, &geom, normal);
+            const bool expected = geom >= 0 && distance <= kMaxDistance;
+            ASSERT_EQ(hits[i].hit, expected) << probes[k].body << " ray " << i;
+            if (expected) {
+                EXPECT_EQ(hits[i].object_id, geom) << probes[k].body << " ray " << i;
+                EXPECT_NEAR(hits[i].distance, distance, kDistanceTolerance) << probes[k].body << " ray " << i;
+            }
+        }
+    }
 }
 
 // [RCP-150] Beyond max_distance there is no hit.
