@@ -51,13 +51,13 @@ FILE_TESTS = {"rangefinder_adapter_test.cpp": "rangefinder_adapter", "lidar_adap
 
 def requirements():
     """[(id, spec file, text, who)] in specification order, and the specification revision."""
-    s = json.loads((ROOT / "config/sources.json").read_text())["sources"]["sensor-adapter"]
+    s = json.loads((ROOT / "config/sources.json").read_text(encoding="utf-8"))["sources"]["sensor-adapter"]
     checkout = (ROOT / s["checkout"]).resolve()
     rev = s.get("specification_revision", s["revision"])
     out, seen = [], set()
     for file, _ in SPECS:
         text = subprocess.run(["git", "-C", str(checkout), "show", f"{rev}:docs/spec/{file}"],
-                              check=True, capture_output=True, text=True).stdout
+                              check=True, capture_output=True, text=True, encoding="utf-8").stdout
         for line in text.splitlines():
             m = re.match(r"^\|\s*((?:RIS|FTS|JNT|SEN)-[A-Z]{3}-\d{3}|FTV-\d{3}|RCP-\d{3})\s*\|(.*)\|\s*$", line)
             if not m or m.group(1) in seen:
@@ -71,12 +71,12 @@ def requirements():
 
 def design_tests():
     """Test ID (T-GYR-U2-020) -> requirement IDs, from the IMU, magnetometer, barometer and GNSS test design."""
-    s = json.loads((ROOT / "config/sources.json").read_text())["sources"]["drone-core"]
+    s = json.loads((ROOT / "config/sources.json").read_text(encoding="utf-8"))["sources"]["drone-core"]
     checkout = (ROOT / s["checkout"]).resolve()
     out = {}
     for file in TEST_DESIGNS:
         text = subprocess.run(["git", "-C", str(checkout), "show", f"{s['revision']}:{DESIGN_PATH}{file}"],
-                              check=True, capture_output=True, text=True).stdout
+                              check=True, capture_output=True, text=True, encoding="utf-8").stdout
         for line in text.splitlines():
             m = re.match(r"^\|\s*(SEN-[A-Z]{3}-\d{3})\s*\|", line)
             if m:
@@ -130,7 +130,7 @@ def tests_by_requirement(known, design):
              + sorted((ROOT / "tests/imu-gnss").rglob("*.cpp"))
              + sorted((ROOT / "tests/binary").glob("*.py")))
     for path in paths:
-        lines = path.read_text().splitlines()
+        lines = path.read_text(encoding="utf-8").splitlines()
         heads = [i for i, l in enumerate(lines) if l.startswith("TEST(")]
         if not heads:
             blocks = [(FILE_TESTS.get(path.name, path.stem.replace("test_", "", 1)), "\n".join(lines))]
@@ -167,7 +167,7 @@ def update(results, out_dir=None):
             designed.setdefault(r, []).append(t)
     tests = tests_by_requirement(known, design)
     who = {r[0]: r[3] for r in reqs}
-    notes = json.loads((ROOT / "config/traceability-notes.json").read_text())["notes"]
+    notes = json.loads((ROOT / "config/traceability-notes.json").read_text(encoding="utf-8"))["notes"]
     platforms = [r["platform"] for r in results]
 
     def verdict(rid):
@@ -250,10 +250,10 @@ def update(results, out_dir=None):
         return
 
     out = [BEGIN, ""] + table + ["", note.replace("in its row below", "in [docs/traceability.md](docs/traceability.md)"), "", END]
-    readme = (ROOT / "README.md").read_text()
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
     head, rest = readme.split(BEGIN, 1)
     (ROOT / "README.md").write_bytes((head + "\n".join(out) + rest.split(END, 1)[1]).encode())
 
 
 if __name__ == "__main__":
-    update([json.loads(p.read_text()) for p in sorted((ROOT / "results").glob("*.json"))])
+    update([json.loads(p.read_text(encoding="utf-8")) for p in sorted((ROOT / "results").glob("*.json"))])
