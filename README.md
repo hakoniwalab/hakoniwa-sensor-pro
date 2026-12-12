@@ -48,7 +48,7 @@ Each [release](https://github.com/hakoniwalab/hakoniwa-sensor-pro/releases) has 
 |---|---|---|---|
 | macOS, Apple silicon | `macos-arm64` | macOS 27.2 | Apple clang 21 |
 | Ubuntu, x86-64 (also under WSL2 on Windows) | `linux-x64` | Ubuntu 24.04 | GCC 13 |
-| Windows, x86-64 | `windows-x64` | Windows | MSVC 19.44 (Visual Studio 2022), x64, Release |
+| Windows, x86-64 | `windows-x64` | Windows 11 | MSVC 19.44 (Visual Studio 2022), x64, Release |
 
 The libraries are C++17. A host also needs, for the MuJoCo parts, the MuJoCo version below, and for the image renderer (RGB and rendered depth cameras) OpenGL and GLFW 3.3 or later.
 
@@ -80,11 +80,11 @@ The force-torque vibration model is registered through the host model entry, `HA
 
 LiDAR, rangefinders and ray-cast depth cameras cast their rays through the host's ray caster. `libhakoniwa_mujoco_sensors_mujoco.a` has a faster one for MuJoCo worlds, offered through the interface's ray caster provider ([ray-caster-provider.md](https://github.com/hakoniwalab/hakoniwa-sensor-adapter/blob/main/docs/spec/ray-caster-provider.md), `RCP-*`, provider version 2): entry `HAKO_RAY_CASTER_PROVIDER_ENTRY(hakoniwa)`. It walks a bounding volume hierarchy of the world shared by all the sensors of the world and casts on several threads; the hits are those of MuJoCo's own `mj_ray` (hit or miss, the geom, the normal; distances within 1e-13 m). The number of threads is set per world (`RayCastWorldSetup::threads`, 0 = the host's CPU count; hakoniwa-robot-runtime: `sensors.ray_cast.threads`), and the environment variable `HAKO_RAY_CAST_THREADS` takes precedence. Threads change only the speed, never the values.
 
-| | macOS arm64 | Linux x64 |
-|---|---|---|
-| Fast ray casting (hierarchy, threads) | yes | yes |
-| Fast path for meshes and height fields | yes | not yet: cast by MuJoCo's `mj_ray` (same hits, slower) |
-| SIMD | yes (NEON) | not yet |
+| | macOS arm64 | Linux x64 | Windows x64 |
+|---|---|---|---|
+| Fast ray casting (hierarchy, threads) | yes | yes | yes |
+| Fast path for meshes and height fields | yes | yes | yes |
+| SIMD | yes (NEON) | not yet | not yet |
 
 Measured on a MacBook Pro (M2 Pro, 12 cores, on AC power), in the Tokyo Metropolitan Government Building district world (128 × 1,800 rays, 36 columns at a time, 50 times): 81.1 ms on 1 thread, 12.3 ms on 12 threads.
 
