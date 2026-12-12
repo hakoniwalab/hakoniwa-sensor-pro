@@ -4,7 +4,6 @@
 
 著作権 (c) 2026 箱庭ラボ (https://hakoniwa-lab.net) / 森 崇
 
-本ライセンスは、hakoniwa-drone-core のバイナリ配布ライセンスに準じます。
 English: [LICENSE.md](LICENSE.md)
 
 ## 本ライセンスの適用範囲

@@ -57,7 +57,7 @@ The plugin carries no library search path: a host that loads it supplies the Hak
 
 ## License
 
-- **The binaries** (release archives) **and the headers in `include/`**: free for personal use, academic research and education, non-commercial research and development, non-profit activities and, under conditions, demonstrations at exhibitions; commercial use needs a commercial license (tmori@hakoniwa-lab.net). The same license as hakoniwa-drone-core. See [LICENSE.md](LICENSE.md) (English) and [LICENSE-ja.md](LICENSE-ja.md) (Japanese, which prevails).
+- **The binaries** (release archives) **and the headers in `include/`**: free for personal use, academic research and education, non-commercial research and development, non-profit activities and, under conditions, demonstrations at exhibitions; commercial use needs a commercial license (tmori@hakoniwa-lab.net). See [LICENSE.md](LICENSE.md) (English) and [LICENSE-ja.md](LICENSE-ja.md) (Japanese, which prevails).
 - **The test sources, tools and documents** in this repository: MIT, see [LICENSE-tests](LICENSE-tests).
 - **Third-party components** in the binaries: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
