@@ -149,6 +149,10 @@ if(HAKO_MUJOCO_ROOT AND HAKO_MUJOCO_LIBRARY)
 
     sensor_gtest(test_mujoco_ray_caster hakoniwa_mujoco_sensors_mujoco)
     sensor_gtest(test_mujoco_bvh_ray_caster hakoniwa_mujoco_sensors_mujoco)
+    # The ray caster provider through its public entry point (written from the specification).
+    add_executable(test_ray_caster_provider_spec public/test_ray_caster_provider_spec.cpp)
+    target_link_libraries(test_ray_caster_provider_spec PRIVATE hakoniwa_mujoco_sensors_mujoco GTest::gtest_main)
+    gtest_discover_tests(test_ray_caster_provider_spec)
     sensor_gtest(test_mujoco_mount hakoniwa_mujoco_sensors_renderer)
     target_compile_definitions(test_mujoco_mount PRIVATE HAKO_TEST_WITH_RENDERER)
     foreach(name test_mujoco_rangefinder test_mujoco_lidar test_mujoco_depth_camera
