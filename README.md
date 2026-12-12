@@ -113,10 +113,10 @@ Passed / run. Common: the implementation descriptor, the MuJoCo ray caster and i
 
 ### macos-arm64
 
-- Run: 2026-11-20 23:12 UTC — 275 of 275 tests passed
-- Binary set built 2026-11-20T23:12:08Z from implementation `cd417069`, drone-pro `2732fc53`, interface (hakoniwa-sensor-adapter) `a68186d7`
+- Run: 2026-12-12 02:46 UTC — 317 of 317 tests passed
+- Binary set built 2026-12-12T02:45:57Z from implementation `bb6c2eeb`, interface (hakoniwa-sensor-adapter) `dd0b23bc`
 - Toolchain: Apple clang version 21.0.0 (clang-2100.4.1.1)
-- Binary set: MANIFEST.json sha256 `a91aa42c0e97ee94e25bf4099ebec46e46e1c1abe858db9230e4a73c1818315e` (every file checked against it before the run)
+- Binary set: MANIFEST.json sha256 `6b3694d339daeaeaadd48781039a69459b1e0b53ac97cc011b8d5d879790eefa` (every file checked against it before the run)
 
 | Sensor | Sensor model | On a MuJoCo model | External plugin |
 |---|---|---|---|
@@ -126,11 +126,11 @@ Passed / run. Common: the implementation descriptor, the MuJoCo ray caster and i
 | Magnetometer | 7 / 7 | — | — |
 | Barometer | 17 / 17 | — | — |
 | GNSS | 16 / 16 | — | — |
-| 2D/3D LiDAR | 12 / 12 | 2 / 2 | — |
+| 2D/3D LiDAR | 16 / 16 | 2 / 2 | — |
 | Rangefinder | 8 / 8 | 2 / 2 | — |
 | Depth camera | 9 / 9 | 4 / 4 | — |
 | RGB camera | 10 / 10 | 1 / 1 | — |
-| Common | 39 / 39 | 16 / 16 | 6 / 6 |
+| Common | 77 / 77 | 16 / 16 | 6 / 6 |
 
 Passed / run. Common: the implementation descriptor, the MuJoCo ray caster and image renderer, and mounting.
 
