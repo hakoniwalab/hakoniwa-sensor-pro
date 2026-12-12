@@ -63,7 +63,7 @@ def main():
         for f in license_files:
             z.write(f, f"{name}/{f.name}")
     digest = hashlib.sha256(out.read_bytes()).hexdigest()
-    (out_dir / f"{name}.zip.sha256").write_text(f"{digest}  {out.name}\n")
+    (out_dir / f"{name}.zip.sha256").write_bytes((f"{digest}  {out.name}\n").encode())
     print(f"{out} ({out.stat().st_size} bytes)\nsha256 {digest}")
 
 

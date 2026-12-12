@@ -9,6 +9,10 @@
     "linux-x64": {
       "package": "mujoco-{version}-linux-x86_64.tar.gz",
       "sha256": "139577c541d43716a63992ab698cbc7b09788b1d547fb82b682d59b40ef49b9d"
+    },
+    "windows-x64": {
+      "package": "mujoco-{version}-windows-x86_64.zip",
+      "sha256": "0e25e6fc21fa8d6d214481d9d8a50e2649a7f1fba39c0176be4b8198cc6d84c3"
     }
   }
 }

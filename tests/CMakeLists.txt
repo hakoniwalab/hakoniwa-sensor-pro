@@ -38,21 +38,35 @@ endif()
 find_package(GTest REQUIRED)
 include(GoogleTest)
 enable_testing()
+if(WIN32)
+    # Windows finds a program's DLLs beside it (no rpath): they are copied there after each link (end of this
+    # file), so the gtest cases are listed when ctest runs.
+    set(CMAKE_GTEST_DISCOVER_TESTS_DISCOVERY_MODE PRE_TEST)
+endif()
 
 # The binaries. The IMU, magnetometer, barometer and GPS models are in their own two
 # libraries, which the adapters library needs.
 set(_lib "${HAKO_SENSOR_PRO_DIST}/lib")
+if(WIN32)
+    set(_a "")             # <name>.lib, hakoniwa_mujoco_sensors_plugin.dll
+    set(_a_suffix ".lib")
+    set(_plugin "${_lib}/hakoniwa_mujoco_sensors_plugin.dll")
+else()
+    set(_a "lib")          # lib<name>.a, hakoniwa_mujoco_sensors_plugin.so
+    set(_a_suffix ".a")
+    set(_plugin "${_lib}/hakoniwa_mujoco_sensors_plugin.so")
+endif()
 add_library(hakoniwa_imu_gnss_sensor_models STATIC IMPORTED)
 set_target_properties(hakoniwa_imu_gnss_sensor_models PROPERTIES
-    IMPORTED_LOCATION "${_lib}/libhakoniwa_imu_gnss_sensor_models.a"
+    IMPORTED_LOCATION "${_lib}/${_a}hakoniwa_imu_gnss_sensor_models${_a_suffix}"
     INTERFACE_LINK_LIBRARIES nlohmann_json::nlohmann_json)
 add_library(hakoniwa_imu_gnss_sensor_adapters STATIC IMPORTED)
 set_target_properties(hakoniwa_imu_gnss_sensor_adapters PROPERTIES
-    IMPORTED_LOCATION "${_lib}/libhakoniwa_imu_gnss_sensor_adapters.a"
+    IMPORTED_LOCATION "${_lib}/${_a}hakoniwa_imu_gnss_sensor_adapters${_a_suffix}"
     INTERFACE_LINK_LIBRARIES "hakoniwa_sensor_adapter;hakoniwa_imu_gnss_sensor_models")
 add_library(hakoniwa_mujoco_sensors_adapters STATIC IMPORTED)
 set_target_properties(hakoniwa_mujoco_sensors_adapters PROPERTIES
-    IMPORTED_LOCATION "${_lib}/libhakoniwa_mujoco_sensors_adapters.a"
+    IMPORTED_LOCATION "${_lib}/${_a}hakoniwa_mujoco_sensors_adapters${_a_suffix}"
     INTERFACE_INCLUDE_DIRECTORIES "${HAKO_SENSOR_PRO_DIST}/include"
     INTERFACE_LINK_LIBRARIES "hakoniwa_imu_gnss_sensor_adapters;hakoniwa_sensor_adapter;nlohmann_json::nlohmann_json")
 
@@ -133,7 +147,7 @@ set(HAKO_MUJOCO_LIBRARY "" CACHE FILEPATH "MuJoCo library")
 if(HAKO_MUJOCO_ROOT AND HAKO_MUJOCO_LIBRARY)
     add_library(hakoniwa_mujoco_sensors_mujoco STATIC IMPORTED)
     set_target_properties(hakoniwa_mujoco_sensors_mujoco PROPERTIES
-        IMPORTED_LOCATION "${_lib}/libhakoniwa_mujoco_sensors_mujoco.a"
+        IMPORTED_LOCATION "${_lib}/${_a}hakoniwa_mujoco_sensors_mujoco${_a_suffix}"
         INTERFACE_INCLUDE_DIRECTORIES "${HAKO_SENSOR_PRO_DIST}/include;${HAKO_MUJOCO_ROOT}/include"
         INTERFACE_LINK_LIBRARIES "hakoniwa_sensor_adapter;${HAKO_MUJOCO_LIBRARY}")
     if(APPLE)
@@ -144,7 +158,7 @@ if(HAKO_MUJOCO_ROOT AND HAKO_MUJOCO_LIBRARY)
     find_package(glfw3 3.3 REQUIRED)
     add_library(hakoniwa_mujoco_sensors_renderer STATIC IMPORTED)
     set_target_properties(hakoniwa_mujoco_sensors_renderer PROPERTIES
-        IMPORTED_LOCATION "${_lib}/libhakoniwa_mujoco_sensors_renderer.a"
+        IMPORTED_LOCATION "${_lib}/${_a}hakoniwa_mujoco_sensors_renderer${_a_suffix}"
         INTERFACE_LINK_LIBRARIES "hakoniwa_mujoco_sensors_mujoco;OpenGL::GL;glfw")
 
     sensor_gtest(test_mujoco_ray_caster hakoniwa_mujoco_sensors_mujoco)
@@ -186,11 +200,29 @@ if(HAKO_MUJOCO_ROOT AND HAKO_MUJOCO_LIBRARY)
         # macOS: the plugin's @rpath references resolve through the loading executable's run paths.
         set_target_properties(test_plugin_spec PROPERTIES BUILD_RPATH "${_plugin_lib_dirs}")
         target_compile_definitions(test_plugin_spec PRIVATE
-            HAKO_EXTERNAL_SENSOR_PLUGIN_PATH="${_lib}/hakoniwa_mujoco_sensors_plugin.so"
+            HAKO_EXTERNAL_SENSOR_PLUGIN_PATH="${_plugin}"
             HAKO_SENSORS_CONFIG_DIR="${_s}/config"
             HAKO_EXPECTED_MUJOCO_VERSION="${_mujoco_version}")
         # Linux: a dlopen'ed library's dependencies are found through LD_LIBRARY_PATH.
         string(REPLACE ";" ":" _plugin_lib_path "${_plugin_lib_dirs}")
         gtest_discover_tests(test_plugin_spec PROPERTIES ENVIRONMENT "LD_LIBRARY_PATH=${_plugin_lib_path}")
     endif()
+endif()
+
+if(WIN32 AND HAKO_MUJOCO_ROOT AND HAKO_MUJOCO_LIBRARY)
+    # Copy MuJoCo's DLL and the DLLs of the imported targets (GoogleTest, GLFW) beside every test program,
+    # one program at a time (programs link in parallel into one directory).
+    get_property(_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
+    foreach(_target IN LISTS _targets)
+        get_target_property(_type ${_target} TYPE)
+        if(_type STREQUAL "EXECUTABLE")
+            set(_dlls "${HAKO_MUJOCO_ROOT}/bin/mujoco.dll")
+            if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.21)
+                list(APPEND _dlls "$<TARGET_RUNTIME_DLLS:${_target}>")
+            endif()
+            add_custom_command(TARGET ${_target} POST_BUILD
+                COMMAND ${CMAKE_COMMAND} "-DDLLS=$<JOIN:${_dlls},*>" "-DDEST=$<TARGET_FILE_DIR:${_target}>"
+                    -P "${CMAKE_CURRENT_SOURCE_DIR}/copy_dlls.cmake")
+        endif()
+    endforeach()
 endif()

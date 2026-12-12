@@ -245,14 +245,14 @@ def update(results, out_dir=None):
     doc.parent.mkdir(parents=True, exist_ok=True)
     head_lines, body = lines[:4], lines[4:]
     summary_doc = [t.replace("](docs/traceability.md#", "](#") for t in table]
-    doc.write_text("\n".join(head_lines + ["## Summary", ""] + summary_doc + ["", note, ""] + body))
+    doc.write_bytes(("\n".join(head_lines + ["## Summary", ""] + summary_doc + ["", note, ""] + body)).encode())
     if out_dir:
         return
 
     out = [BEGIN, ""] + table + ["", note.replace("in its row below", "in [docs/traceability.md](docs/traceability.md)"), "", END]
     readme = (ROOT / "README.md").read_text()
     head, rest = readme.split(BEGIN, 1)
-    (ROOT / "README.md").write_text(head + "\n".join(out) + rest.split(END, 1)[1])
+    (ROOT / "README.md").write_bytes((head + "\n".join(out) + rest.split(END, 1)[1]).encode())
 
 
 if __name__ == "__main__":

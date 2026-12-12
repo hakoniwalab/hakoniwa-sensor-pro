@@ -42,7 +42,7 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
 WINDOWS = sys.platform == "win32"
-PLUGIN = "hakoniwa_mujoco_sensors_plugin.so"
+PLUGIN = "hakoniwa_mujoco_sensors_plugin.dll" if WINDOWS else "hakoniwa_mujoco_sensors_plugin.so"
 PLUGIN_ENTRY = "hako_external_sensor_plugin_v1"
 
 
@@ -106,8 +106,25 @@ def mujoco_root(s: dict) -> Path:
     return s["build_dir"] / "mujoco"
 
 
+def mujoco_header_version(root: Path) -> str | None:
+    """The version in include/mujoco/mujoco.h (mjVERSION_HEADER 3016000 is 3.16.0)."""
+    header = root / "include/mujoco/mujoco.h"
+    if not header.is_file():
+        return None
+    for line in header.read_text(encoding="utf-8", errors="replace").splitlines():
+        words = line.split()
+        if len(words) >= 3 and words[:2] == ["#define", "mjVERSION_HEADER"] and words[2].isdigit():
+            n = int(words[2])
+            return f"{n // 1000000}.{n // 1000 % 1000}.{n % 1000}"
+    return None
+
+
 def mujoco_library(s: dict) -> Path | None:
     lib = mujoco_root(s) / "lib"
+    if WINDOWS:
+        # The Windows release names its import library without the version (lib/mujoco.lib, bin/mujoco.dll).
+        found = lib / "mujoco.lib"
+        return found if found.is_file() and mujoco_header_version(mujoco_root(s)) == s["mujoco_version"] else None
     found = [p for p in sorted(lib.glob("*mujoco*")) if s["mujoco_version"] in p.name] if lib.is_dir() else []
     return found[0] if found else None
 
@@ -121,6 +138,11 @@ def recorded(s: dict) -> dict:
         if data[key] != str(s[key]):
             raise HakoError(f"{key} differs from configure ({data[key]} != {s[key]}); run configure again")
     return data
+
+
+def binaries_dir(s: dict) -> Path:
+    # Windows: a short name, for its path length limit (tools/build-binaries.py).
+    return s["build_dir"] / ("b" if WINDOWS else "binaries")
 
 
 def dist(s: dict) -> Path:
@@ -168,6 +190,15 @@ def doctor(s: dict) -> int:
     report(bool(core), "Hakoniwa core", f"{core[0]}" if core
            else f"no assets library under {prefix}/lib" if prefix
            else "give --hakoniwa-prefix or HAKONIWA_FOUNDATION_INSTALL")
+    if WINDOWS:
+        from importlib import import_module
+        sys.path.insert(0, str(ROOT / "tools"))
+        binaries = import_module("build-binaries")
+        length, path = binaries.longest_build_path(binaries_dir(s), sources())
+        report(length <= binaries.MAX_PATH, "path length",
+               f"longest build path {length} characters (limit {binaries.MAX_PATH})" if length <= binaries.MAX_PATH
+               else f"{length} characters, over {binaries.MAX_PATH}: shorten the workspace root by "
+                    f"{length - binaries.MAX_PATH} characters or more, or enable long paths (LongPathsEnabled)")
     lib = mujoco_library(s)
     print(f"[{'OK' if lib else '--'}] MuJoCo {s['mujoco_version']}: "
           + (str(lib) if lib else f"configure takes {mujoco_pin(s)['package']}"))
@@ -227,7 +258,7 @@ def configure(s: dict) -> int:
               "hakoniwa_prefix": str(s["hakoniwa_prefix"]), "mujoco_root": str(mujoco_root(s)),
               "mujoco_library": str(mujoco_library(s)),
               "sources": {n: src["revision"] for n, src in sources().items()}}
-    (s["build_dir"] / "configure.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    (s["build_dir"] / "configure.json").write_bytes((json.dumps(record, indent=2) + "\n").encode())
     print(f"[OK] {s['build_dir'] / 'configure.json'}")
     return 0
 
@@ -245,7 +276,7 @@ def build(s: dict) -> int:
         raise HakoError("config/sources.json changed after configure; run configure again")
     run([sys.executable, ROOT / "tools/build-binaries.py", "--hakoniwa-prefix", r["hakoniwa_prefix"],
          "--mujoco-root", r["mujoco_root"], "--mujoco-library", r["mujoco_library"],
-         "--build-dir", s["build_dir"] / "binaries", "--dist-dir", s["build_dir"] / "dist"])
+         "--build-dir", binaries_dir(s), "--dist-dir", s["build_dir"] / "dist"])
     return 0
 
 
@@ -277,8 +308,8 @@ def install(s: dict) -> int:
     # One platform-independent file names what was installed, for the Recipe's installed artifact.
     manifest = json.loads((target / "MANIFEST.json").read_text(encoding="utf-8"))
     marker = s["install_dir"] / "share/hakoniwa-sensor-pro/installed.json"
-    marker.write_text(json.dumps({"platform": s["platform"], "dist": str(target), "built": manifest["built"],
-                                  "sources": manifest["sources"]}, indent=2) + "\n", encoding="utf-8")
+    marker.write_bytes((json.dumps({"platform": s["platform"], "dist": str(target), "built": manifest["built"],
+                                  "sources": manifest["sources"]}, indent=2) + "\n").encode())
     print(f"[OK] {target}")
     return 0
 
@@ -288,6 +319,10 @@ def library_environment(s: dict) -> dict[str, str]:
     env = os.environ.copy()
     root = mujoco_root(s)
     dirs = [str(s["hakoniwa_prefix"] / ("bin" if WINDOWS else "lib")), str(root / ("bin" if WINDOWS else "lib"))]
+    if WINDOWS:
+        # GLFW: the bin/ of the host's package prefixes (for example vcpkg's installed/x64-windows).
+        dirs += [str(Path(p) / "bin") for p in env.get("CMAKE_PREFIX_PATH", "").split(os.pathsep)
+                 if p and (Path(p) / "bin").is_dir()]
     if platform.system() == "Darwin":
         dirs.append(str(root))
         brew = shutil.which("brew")
@@ -305,7 +340,9 @@ def smoke(s: dict) -> int:
     plugin = installed(s) / "lib" / PLUGIN
     if not plugin.is_file():
         raise HakoError(f"{plugin} is missing; run install first")
-    code = ("import ctypes, sys; lib = ctypes.CDLL(sys.argv[1]); "
+    # Windows: winmode=0 lets LoadLibrary find the plugin's DLLs on PATH, as a host's would.
+    load = "ctypes.CDLL(sys.argv[1], winmode=0)" if WINDOWS else "ctypes.CDLL(sys.argv[1])"
+    code = (f"import ctypes, sys; lib = {load}; "
             f"getattr(lib, '{PLUGIN_ENTRY}'); print('loaded', sys.argv[1])")
     run([sys.executable, "-c", code, plugin], env=library_environment(s))
     print(f"[OK] the plugin loads and exports {PLUGIN_ENTRY}")

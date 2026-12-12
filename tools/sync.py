@@ -67,8 +67,8 @@ def main():
             print("differs:", d)
         sys.exit(1 if differ else 0)
     listed.sort(key=lambda e: e["path"])
-    (ROOT / "config/synced-files.json").write_text(json.dumps(
-        {"description": "Written by tools/sync.py. Do not edit.", "files": listed}, indent=2) + "\n")
+    (ROOT / "config/synced-files.json").write_bytes((json.dumps(
+        {"description": "Written by tools/sync.py. Do not edit.", "files": listed}, indent=2) + "\n").encode())
     print(f"{len(listed)} files, {len(differ)} updated")
 
 

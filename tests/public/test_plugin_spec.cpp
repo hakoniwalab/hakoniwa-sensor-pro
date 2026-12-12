@@ -9,7 +9,14 @@
 #include <cstring>
 #include <string>
 
+#if defined(_WIN32)
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#else
 #include <dlfcn.h>
+#endif
 
 #include "hakoniwa/sensor_adapter/external_sensor_plugin.h"
 
@@ -55,6 +62,18 @@ class PluginLibrary {
 public:
     PluginLibrary()
     {
+#if defined(_WIN32)
+        // The plugin's DLLs (MuJoCo, GLFW) are found beside this program or on PATH, as for a host.
+        handle_ = LoadLibraryA(HAKO_EXTERNAL_SENSOR_PLUGIN_PATH);
+        if (!handle_) {
+            error_ = "LoadLibrary failed: error " + std::to_string(GetLastError());
+            return;
+        }
+        entry_ = reinterpret_cast<HakoExternalSensorPluginEntryV1>(
+            reinterpret_cast<void*>(GetProcAddress(handle_, HAKO_EXTERNAL_SENSOR_PLUGIN_ENTRY)));
+        if (!entry_) error_ = "GetProcAddress failed: error " + std::to_string(GetLastError());
+        if (entry_) table_ = entry_();
+#else
         handle_ = dlopen(HAKO_EXTERNAL_SENSOR_PLUGIN_PATH, RTLD_NOW | RTLD_LOCAL);
         if (!handle_) {
             const char* message = dlerror();
@@ -66,18 +85,27 @@ public:
             dlsym(handle_, HAKO_EXTERNAL_SENSOR_PLUGIN_ENTRY));
         if (const char* message = dlerror()) error_ = message;
         if (entry_) table_ = entry_();
+#endif
     }
 
     ~PluginLibrary()
     {
+#if defined(_WIN32)
+        if (handle_) FreeLibrary(handle_);
+#else
         if (handle_) dlclose(handle_);
+#endif
     }
 
     const HakoExternalSensorPluginV1* table() const { return table_; }
     const std::string& error() const { return error_; }
 
 private:
+#if defined(_WIN32)
+    HMODULE handle_{nullptr};
+#else
     void* handle_{nullptr};
+#endif
     HakoExternalSensorPluginEntryV1 entry_{nullptr};
     const HakoExternalSensorPluginV1* table_{nullptr};
     std::string error_;
