@@ -53,7 +53,33 @@ The libraries are C++17. A host also needs, for the MuJoCo parts, the MuJoCo ver
 
 Built with the MuJoCo version in [MUJOCO_VERSION.txt](MUJOCO_VERSION.txt) (the implementation's own, synchronised with the tests). The MuJoCo parts (`libhakoniwa_mujoco_sensors_mujoco.a`, `libhakoniwa_mujoco_sensors_renderer.a`, the plugin) must be used with that version; the other libraries do not use MuJoCo. Each archive's `MANIFEST.json` names the MuJoCo library it was built with.
 
-The plugin carries no library search path: a host that loads it supplies the Hakoniwa core libraries (`libassets`), MuJoCo and GLFW. What the plugin needs at load time is recorded in each archive's `MANIFEST.json` under `runtime_dependencies`, read from the binary itself: the shared libraries it names and the Hakoniwa core functions it imports (a core that has all of them is needed; for example `hako_asset_simulation_state` is missing from older cores). PDU output and services call the core only when the host passes `pdu_config_path` or `service_config_dir`; without them no core function is called, but `libassets` must still be found to load the plugin. The static libraries in `lib/` need no Hakoniwa core. A host links the libraries and registers the implementation through the interface's implementation entry (`hakoniwa-sensor-adapter`'s `sensor_adapter_implementation.hpp`). For hakoniwa-robot-runtime, see its sensor documentation.
+The plugin carries no library search path: a host that loads it supplies the Hakoniwa core libraries (`libassets`), MuJoCo and GLFW. What the plugin needs at load time is recorded in each archive's `MANIFEST.json` under `runtime_dependencies`, read from the binary itself: the shared libraries it names and the Hakoniwa core functions it imports (a core that has all of them is needed; for example `hako_asset_simulation_state` is missing from older cores). PDU output and services call the core only when the host passes `pdu_config_path` or `service_config_dir`; without them no core function is called, but `libassets` must still be found to load the plugin. The static libraries in `lib/` need no Hakoniwa core.
+
+### Linking
+
+A host links the static libraries and registers the implementation through the interface's implementation entry (`hakoniwa-sensor-adapter`'s `sensor_adapter_implementation.hpp`, `HAKO_SENSOR_ADAPTER_IMPLEMENTATION_ENTRY(hakoniwa)`). The entry is in `libhakoniwa_mujoco_sensors_adapters.a` and refers to the IMU, magnetometer, barometer and GNSS parts, so these three libraries always go together, in this order:
+
+| Library | Needed |
+|---|---|
+| `libhakoniwa_mujoco_sensors_adapters.a` | always (the implementation entry) |
+| `libhakoniwa_imu_gnss_sensor_adapters.a` | always |
+| `libhakoniwa_imu_gnss_sensor_models.a` | always |
+| `libhakoniwa_mujoco_sensors_mujoco.a` | for the fast ray caster (below); needs MuJoCo |
+| `libhakoniwa_mujoco_sensors_renderer.a` | for rendered depth and RGB cameras; needs MuJoCo, OpenGL and GLFW |
+
+The force-torque vibration model is registered through the host model entry, `HAKO_SENSOR_HOST_MODEL_ENTRY(hakoniwa)`, in the same libraries. Hosts that build from configuration take the list as is, for example `HAKO_URBAN_SENSOR_LIBRARIES` in hakoniwa-urban-mobility or `HAKO_ROBOT_ARM_SENSOR_LIBRARIES` in hakoniwa-robot-arm; for hakoniwa-robot-runtime, see its sensor documentation.
+
+### Fast ray casting
+
+LiDAR, rangefinders and ray-cast depth cameras cast their rays through the host's ray caster. `libhakoniwa_mujoco_sensors_mujoco.a` has a faster one for MuJoCo worlds, offered through the interface's ray caster provider ([ray-caster-provider.md](https://github.com/hakoniwalab/hakoniwa-sensor-adapter/blob/main/docs/spec/ray-caster-provider.md), `RCP-*`, provider version 2): entry `HAKO_RAY_CASTER_PROVIDER_ENTRY(hakoniwa)`. It walks a bounding volume hierarchy of the world shared by all the sensors of the world and casts on several threads; the hits are those of MuJoCo's own `mj_ray` (hit or miss, the geom, the normal; distances within 1e-13 m). The number of threads is set per world (`RayCastWorldSetup::threads`, 0 = the host's CPU count; hakoniwa-robot-runtime: `sensors.ray_cast.threads`), and the environment variable `HAKO_RAY_CAST_THREADS` takes precedence. Threads change only the speed, never the values.
+
+| | macOS arm64 | Linux x64 |
+|---|---|---|
+| Fast ray casting (hierarchy, threads) | yes | yes |
+| Fast path for meshes and height fields | yes | not yet: cast by MuJoCo's `mj_ray` (same hits, slower) |
+| SIMD | yes (NEON) | not yet |
+
+Measured on a MacBook Pro (M2 Pro, 12 cores, on AC power), in the Tokyo Metropolitan Government Building district world (128 × 1,800 rays, 36 columns at a time, 50 times): 81.1 ms on 1 thread, 12.3 ms on 12 threads.
 
 ## License
 
@@ -79,7 +105,7 @@ The IMU, magnetometer, barometer and GNSS tests use the model classes directly, 
 How to run them: [docs/running-tests.md](docs/running-tests.md). In short, with the release archive extracted beside this repository:
 
 ```bash
-python3 tools/run-tests.py --dist ../hakoniwa-sensor-pro-0.2.0-macos-arm64 --mujoco-root ../mujoco-$(cat MUJOCO_VERSION.txt)
+python3 tools/run-tests.py --dist ../hakoniwa-sensor-pro-1.0.0-macos-arm64 --mujoco-root ../mujoco-$(cat MUJOCO_VERSION.txt)
 ```
 
 ### Test status

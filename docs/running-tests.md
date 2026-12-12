@@ -38,7 +38,7 @@ Download the release archive and its checksum, check it, and extract it:
 
 ```bash
 cd ~/hakoniwa-sensor-check
-VERSION=0.2.0
+VERSION=1.0.0
 NAME=hakoniwa-sensor-pro-$VERSION-macos-arm64
 curl -L -O https://github.com/hakoniwalab/hakoniwa-sensor-pro/releases/download/v$VERSION/$NAME.zip
 curl -L -O https://github.com/hakoniwalab/hakoniwa-sensor-pro/releases/download/v$VERSION/$NAME.zip.sha256
@@ -50,7 +50,7 @@ On Ubuntu 24.04 (also WSL2):
 
 ```bash
 cd ~/hakoniwa-sensor-check
-VERSION=0.2.0
+VERSION=1.0.0
 NAME=hakoniwa-sensor-pro-$VERSION-linux-x64
 curl -L -O https://github.com/hakoniwalab/hakoniwa-sensor-pro/releases/download/v$VERSION/$NAME.zip
 curl -L -O https://github.com/hakoniwalab/hakoniwa-sensor-pro/releases/download/v$VERSION/$NAME.zip.sha256
@@ -101,7 +101,7 @@ python3 tools/run-tests.py --dist ../$NAME --mujoco-root ../mujoco-$(cat MUJOCO_
 It first checks every file of the binary set against its `MANIFEST.json` (SHA-256) and stops if one differs, is missing or is extra:
 
 ```text
-binary set ../hakoniwa-sensor-pro-0.2.0-macos-arm64: every file matches MANIFEST.json (sha256 ...)
+binary set ../hakoniwa-sensor-pro-1.0.0-macos-arm64: every file matches MANIFEST.json (sha256 ...)
 ```
 
 Then it builds the tests in `build/tests-<platform>/` (`macos-arm64` or `linux-x64`) against the binaries and the interface only, runs them one at a time, and ends with a line `N of N passed`, N being the number of tests (the README's "Test status" gives the number for the released binary set).
