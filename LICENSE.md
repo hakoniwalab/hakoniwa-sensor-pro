@@ -23,12 +23,12 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
   - Use is limited to temporary use during the exhibition period and does not involve continuous commercial operation
   - Even if this software is integrated into the exhibitor's products or services, the purpose must be limited to exhibition and introduction only, and the software itself must not be distributed or sold
   - Even if the exhibition itself has an admission fee, the exhibitor must not use this software for purposes other than exhibition
-  - After the demonstration ends, continued use without a commercial license is prohibited
+  - After the demonstration ends, continued use without separate permission is prohibited
 
 Within these permitted uses, you may build programs that link or load the unmodified binary files (for example to evaluate them or to run your own research), and use the header files to do so. This is not a modification or a derivative work of the binary files under "Restrictions" below.
 
 ## Prohibited Use
-🚫 **Commercial use is strictly prohibited without a separate commercial license.**
+🚫 **Commercial use is strictly prohibited without separate permission.**
 
 "Commercial use" means any use that is primarily intended for or directed toward commercial advantage or monetary compensation, including but not limited to:
 - Use in products or services offered for sale, rent, or other commercial distribution
@@ -53,9 +53,9 @@ You may distribute unmodified copies of the binary files provided that:
 - Recipients are made aware of the terms of this license
 - No commercial use is made of such distribution
 
-## Commercial Licensing
-For commercial use, a separate commercial license is required. 
-📩 For commercial licensing inquiries, please contact: tmori@hakoniwa-lab.net
+## Commercial Use and Source Code Use
+For commercial use, or for use of the source code (including by research institutions), please contact us.
+📩 Contact: tmori@hakoniwa-lab.net
 
 ## Termination
 This license automatically terminates if you violate any of its terms. Upon termination, you must cease all use and destroy all copies of the software.
