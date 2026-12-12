@@ -56,7 +56,7 @@ On Windows the libraries follow the Windows names: `<name>.lib` in place of `lib
 
 - the Microsoft Visual C++ runtime (`VCRUNTIME140.dll`, `VCRUNTIME140_1.dll`, `MSVCP140.dll`; Visual Studio 2022 or its redistributable);
 - `mujoco.dll` (MuJoCo's `bin/`) and, for the image renderer, `glfw3.dll`, beside the program or on `PATH` (a Windows DLL carries no library search path);
-- the same Hakoniwa core version as the plugin, when it uses PDU output or services. The Windows Hakoniwa core is a static library linked into the plugin, so no core DLL is loaded; the plugin and the host's own core meet through shared memory, which needs the same core version on both sides.
+- the same Hakoniwa core version as the plugin, when it uses PDU output or services. The Windows Hakoniwa core is a static library linked into the plugin, so no core DLL is loaded; the plugin and the host's own core meet through shared memory, which needs the same core version and build limits on both sides. `MANIFEST.json` names that core under `hakoniwa_core`: its version, source revision and build limits.
 
 Built with the MuJoCo version in [MUJOCO_VERSION.txt](MUJOCO_VERSION.txt) (the implementation's own, synchronised with the tests). The MuJoCo parts (`libhakoniwa_mujoco_sensors_mujoco.a`, `libhakoniwa_mujoco_sensors_renderer.a`, the plugin) must be used with that version; the other libraries do not use MuJoCo. Each archive's `MANIFEST.json` names the MuJoCo library it was built with.
 

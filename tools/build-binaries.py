@@ -102,6 +102,35 @@ def plugin_dependencies(plugin):
     }
 
 
+CORE_RECEIPT = "share/hakoniwa/receipts/hakoniwa-core-pro.yaml"
+
+
+def hakoniwa_core(prefix):
+    """The Hakoniwa core the plugin is built against, from the install receipt the Foundation writes:
+    component, version, source revision and build limits (the limits size the shared memory, so a host's core
+    must have the same ones to share it with the plugin). The receipt is plain two-level YAML."""
+    receipt = Path(prefix) / CORE_RECEIPT
+    if not receipt.is_file():
+        sys.exit(f"no Hakoniwa core receipt {receipt}: build against a Foundation install (it records the core it built)")
+    sections, section = {}, None
+    for line in receipt.read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.lstrip().startswith(("#", "-")):
+            continue
+        key, _, value = line.strip().partition(":")
+        value = value.strip().strip('"')
+        if not line.startswith(" "):
+            section = key
+            if value:
+                sections[key] = value
+        elif section and line.startswith("  ") and not line.startswith("   ") and value:
+            sections.setdefault(section, {})[key] = int(value) if value.isdigit() else value
+    component = sections.get("component", {})
+    if not component.get("version") or not component.get("source_revision"):
+        sys.exit(f"{receipt}: no component version or source_revision")
+    return {"component": component.get("id"), "version": str(component["version"]),
+            "revision": component["source_revision"], "build_limits": sections.get("build_limits", {})}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--hakoniwa-prefix", required=True, help="Hakoniwa (core) install prefix, for the plugin")
@@ -170,6 +199,9 @@ def main():
         "sources": {n: {"repository": s["repository"], "revision": s["revision"]} for n, s in sources.items()},
         "toolchain": {"cmake": cmake_version, "compiler": compiler, "build_type": "Release",
                       "mujoco_library": mujoco_lib.name, "mujoco_version": mujoco_version},
+        # The core the plugin was built against: on Windows it is linked into the plugin, elsewhere the host loads
+        # libassets; PDU output and services share memory with the host's core, which needs the same version.
+        "hakoniwa_core": hakoniwa_core(args.hakoniwa_prefix),
         "runtime_dependencies": {"lib/hakoniwa_mujoco_sensors_plugin.so":
                                  plugin_dependencies(dist / "lib" / "hakoniwa_mujoco_sensors_plugin.so")},
         "files": {str(p.relative_to(dist)): sha256(p) for p in files},
