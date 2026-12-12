@@ -1,6 +1,5 @@
 // The IMU, magnetometer, barometer and GNSS of the "hakoniwa" implementation give,
-// bit for bit, the recorded baseline (test/data/imu-gnss-baseline,
-// docs/drone-pro-sensors-copy-plan-ja.md).
+// bit for bit, the recorded baseline (test/data/imu-gnss-baseline).
 #include <gtest/gtest.h>
 
 #include <fstream>

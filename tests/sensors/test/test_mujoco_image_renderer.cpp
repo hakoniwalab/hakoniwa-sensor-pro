@@ -423,7 +423,7 @@ TEST(MujocoImageRenderer, T_MJI_I1_055_SmallDestinationIsUntouched)
     EXPECT_EQ(destination, before);
 }
 
-// A host (like Drone PRO's viewer) that owns GLFW and keeps its own window current.
+// A host (like a simulator's own viewer) that owns GLFW and keeps its own window current.
 class HostWindow {
 public:
     HostWindow()

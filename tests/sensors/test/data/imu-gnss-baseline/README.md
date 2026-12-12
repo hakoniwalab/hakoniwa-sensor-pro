@@ -1,6 +1,6 @@
 # IMU, magnetometer, barometer and GNSS baseline
 
-Stage 0 of [docs/drone-pro-sensors-copy-plan-ja.md](../../../docs/drone-pro-sensors-copy-plan-ja.md).
+Guards the IMU/GNSS outputs against unintended changes.
 
 - `<case>-<motion>.txt`: every updated sample of the "hakoniwa" implementation's IMU (gyro and accelerometer), magnetometer, barometer and GNSS, one per line, numbers in hexadecimal floating point (`%a`), so a comparison is bit for bit. Written by `record_imu_gnss_baseline` ([test/imu_gnss_baseline](../../imu_gnss_baseline)); compared by `test_imu_gnss_baseline`.
 - Cases: `full` (every error effect on: `imu-full.json`, `mag-baro-gps-full.json`) and `small-range` (`imu-small-range.json`, only the range set; with `mag-baro-gps-full.json`). Motions: static, rotation, acceleration, vibration; 2 s at a 1 ms physics step; fixed seeds 9201–9204.

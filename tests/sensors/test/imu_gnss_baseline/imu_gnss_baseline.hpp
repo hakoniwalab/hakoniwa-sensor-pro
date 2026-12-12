@@ -1,6 +1,6 @@
 #pragma once
 
-// IMU, magnetometer, barometer and GNSS baseline (docs/drone-pro-sensors-copy-plan-ja.md).
+// IMU, magnetometer, barometer and GNSS baseline (test/data/imu-gnss-baseline).
 //
 // The outputs of the "hakoniwa" implementation's IMU, magnetometer, barometer
 // and GNSS for fixed configurations, motions and random seeds, written as text
@@ -31,8 +31,8 @@ constexpr double kGravity = 9.80665;
 constexpr std::uint64_t kStepNs = 1000000;  // 1 ms physics step
 constexpr int kSteps = 2000;                // 2 s
 
-// Configurations (test/data/imu-gnss-baseline/config/, copied unchanged from Drone PRO
-// sensors/config at 2732fc5). "full" turns every error effect on; "small-range" is the IMU
+// Configurations (test/data/imu-gnss-baseline/config/, the same files as
+// src/imu_gnss/sensors/config). "full" turns every error effect on; "small-range" is the IMU
 // with only its range set (every other effect at its default). The *-mounted configs are
 // not used: through the adapter the mount must be zero (the host applies it).
 struct Case {
