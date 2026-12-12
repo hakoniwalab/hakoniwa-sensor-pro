@@ -123,10 +123,10 @@ The result of the last run on each platform, by sensor and stage (written by `to
 
 ### linux-x64
 
-- Run: 2026-12-12 09:14 UTC — 317 of 317 tests passed
-- Binary set built 2026-12-12T09:14:46Z from implementation `1f70860f`, interface (hakoniwa-sensor-adapter) `be1940d6`
+- Run: 2026-12-12 10:36 UTC — 317 of 317 tests passed
+- Binary set built 2026-12-12T10:35:28Z from implementation `fbc849c5`, interface (hakoniwa-sensor-adapter) `be1940d6`
 - Toolchain: c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
-- Binary set: MANIFEST.json sha256 `b815395aff04216d7e81e3e37a62de6d0d0c0288278cc991b83b6e909ad88145` (every file checked against it before the run)
+- Binary set: MANIFEST.json sha256 `4a6b6f8317bea9ad256db04b8aad3eac3e98659f458d2e606112f9bdc6ab0534` (every file checked against it before the run)
 
 | Sensor | Sensor model | On a MuJoCo model | External plugin |
 |---|---|---|---|
