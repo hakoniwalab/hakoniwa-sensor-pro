@@ -108,6 +108,7 @@ def main():
     ap.add_argument("--mujoco-root", required=True, help="MuJoCo release directory (include/, lib/)")
     ap.add_argument("--mujoco-library", help="MuJoCo library file (default: found under --mujoco-root/lib)")
     ap.add_argument("--build-dir", default=str(ROOT / "build/binaries"))
+    ap.add_argument("--dist-dir", default=str(ROOT / "dist"), help="where dist/<platform>/ is written")
     args = ap.parse_args()
 
     sources = {n: s for n, s in json.loads((ROOT / "config/sources.json").read_text())["sources"].items()
@@ -151,7 +152,7 @@ def main():
          f"-DHAKO_MUJOCO_LIBRARY={mujoco_lib}"])
     run(["cmake", "--build", build / "cmake", "-j8"])
 
-    dist = ROOT / "dist" / platform_name()
+    dist = Path(args.dist_dir).resolve() / platform_name()
     if dist.exists():
         shutil.rmtree(dist)
     (dist / "lib").mkdir(parents=True)
