@@ -26,15 +26,15 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
-    before = {f: (ROOT / f).read_text() for f in GENERATED}
+    before = {f: (ROOT / f).read_text(encoding="utf-8") for f in GENERATED}
 
-    results = [json.loads(p.read_text()) for p in sorted((ROOT / "results").glob("*.json"))]
-    readme = (ROOT / "README.md").read_text()
+    results = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((ROOT / "results").glob("*.json"))]
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
     head, rest = readme.split(run_tests.BEGIN, 1)
     (ROOT / "README.md").write_bytes((head + run_tests.render(results) + rest.split(run_tests.END, 1)[1]).encode())
     traceability.update(results)
 
-    changed = [f for f in GENERATED if (ROOT / f).read_text() != before[f]]
+    changed = [f for f in GENERATED if (ROOT / f).read_text(encoding="utf-8") != before[f]]
     if args.check:
         for f in GENERATED:
             (ROOT / f).write_bytes((before[f]).encode())

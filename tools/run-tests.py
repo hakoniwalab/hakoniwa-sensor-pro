@@ -102,7 +102,7 @@ def classify(name):
 
 def verify_manifest(dist):
     """Every file of the binary set matches MANIFEST.json, and no file is missing or extra."""
-    manifest = json.loads((dist / "MANIFEST.json").read_text())
+    manifest = json.loads((dist / "MANIFEST.json").read_text(encoding="utf-8"))
     listed = manifest["files"]
     present = {p.relative_to(dist).as_posix() for p in dist.rglob("*") if p.is_file()} - {"MANIFEST.json", "LICENSE", "LICENSE.md", "LICENSE-ja.md", "LICENSE-tests", "THIRD_PARTY_NOTICES.md"}
     errors = [f"missing: {f}" for f in sorted(set(listed) - present)]
@@ -164,7 +164,7 @@ def main():
     extra = ["-DHAKO_MUJOCO_ROOT=", "-DHAKO_MUJOCO_LIBRARY=",
              f"-DHAKONIWA_INSTALL_PREFIX={Path(args.hakoniwa_prefix).resolve() if args.hakoniwa_prefix else ''}"]
     if args.mujoco_root:
-        version = (ROOT / "MUJOCO_VERSION.txt").read_text().strip()
+        version = (ROOT / "MUJOCO_VERSION.txt").read_text(encoding="utf-8").strip()
         lib = args.mujoco_library or (str(Path(args.mujoco_root, "lib/mujoco.lib")) if WINDOWS else next(
             str(p) for p in sorted(Path(args.mujoco_root, "lib").glob("libmujoco*")) if version in p.name))
         # The Windows import library has no version in its name (tools/hako.py checks the header's version).
@@ -222,8 +222,8 @@ def main():
     else:
         (ROOT / "results").mkdir(exist_ok=True)
         (ROOT / "results" / f"{manifest['platform']}.json").write_bytes((json.dumps(result, indent=2) + "\n").encode())
-        results = [json.loads(p.read_text()) for p in sorted((ROOT / "results").glob("*.json"))]
-        readme = (ROOT / "README.md").read_text()
+        results = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((ROOT / "results").glob("*.json"))]
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
         if BEGIN not in readme:
             sys.exit("README.md has no test-status markers")
         head, rest = readme.split(BEGIN, 1)
