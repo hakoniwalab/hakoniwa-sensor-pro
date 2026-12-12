@@ -23,16 +23,13 @@ ROOT = Path(__file__).resolve().parent.parent
 
 LIBRARIES = [
     "libhakoniwa_mujoco_sensors_adapters.a",      # joint, force-torque, LiDAR, rangefinder, depth and RGB cameras
-    "libhakoniwa_drone_pro_sensor_adapters.a",    # IMU, magnetometer, barometer, GNSS (published as libhakoniwa_imu_gnss_sensor_adapters.a)
-    "libhakoniwa_drone_pro_sensor_models.a",      # (published as libhakoniwa_imu_gnss_sensor_models.a)
+    "libhakoniwa_imu_gnss_sensor_adapters.a",     # IMU, magnetometer, barometer, GNSS
+    "libhakoniwa_imu_gnss_sensor_models.a",
     "libhakoniwa_mujoco_sensors_mujoco.a",        # MuJoCo ray caster, wrench and joint sources
     "libhakoniwa_mujoco_sensors_renderer.a",      # MuJoCo image renderer (cameras)
     "hakoniwa_mujoco_sensors_plugin.so",          # external sensor plugin (C boundary)
 ]
 
-# Build names that the archive publishes under another name.
-PUBLISHED_NAMES = {"libhakoniwa_drone_pro_sensor_adapters.a": "libhakoniwa_imu_gnss_sensor_adapters.a",
-                   "libhakoniwa_drone_pro_sensor_models.a": "libhakoniwa_imu_gnss_sensor_models.a"}
 
 
 def run(cmd, **kw):
@@ -114,7 +111,7 @@ def main():
     args = ap.parse_args()
 
     sources = {n: s for n, s in json.loads((ROOT / "config/sources.json").read_text())["sources"].items()
-               if n in ("sensors-pro", "drone-pro", "sensor-adapter")}
+               if n in ("sensors-pro", "sensor-adapter")}
     # The sources are exported from the git objects at the pinned revisions into an empty directory
     # (git archive), so neither uncommitted changes nor untracked files of the checkouts reach the build.
     build = Path(args.build_dir).resolve()
@@ -148,8 +145,6 @@ def main():
          "-DCMAKE_BUILD_TYPE=Release",
          "-DCMAKE_SKIP_RPATH=ON",  # the host supplies the Hakoniwa, MuJoCo and GLFW libraries
          "-DHAKO_MUJOCO_SENSORS_BUILD_TESTS=OFF",
-         "-DHAKO_SENSORS_WITH_DRONE_PRO=ON",
-         f"-DHAKONIWA_DRONE_PRO_ROOT={exported['drone-pro']}",
          f"-DHAKONIWA_SENSOR_ADAPTER_ROOT={exported['sensor-adapter']}",
          f"-DHAKONIWA_INSTALL_PREFIX={Path(args.hakoniwa_prefix).resolve()}",
          f"-DHAKO_MUJOCO_ROOT={mujoco_root}",
@@ -161,7 +156,7 @@ def main():
         shutil.rmtree(dist)
     (dist / "lib").mkdir(parents=True)
     for name in LIBRARIES:
-        shutil.copy2(build / "cmake" / name, dist / "lib" / PUBLISHED_NAMES.get(name, name))
+        shutil.copy2(build / "cmake" / name, dist / "lib" / name)
     strip_build_paths(dist / "lib" / "hakoniwa_mujoco_sensors_plugin.so")
     shutil.copytree(ROOT / "include", dist / "include")
 

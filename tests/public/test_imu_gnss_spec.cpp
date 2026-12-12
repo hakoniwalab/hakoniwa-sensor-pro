@@ -15,7 +15,7 @@
 #include "hakoniwa/imu_gnss_sensors/hakoniwa_mag_sensor_adapter.hpp"
 
 namespace sa = hakoniwa::sensor_adapter;
-namespace hs = hakoniwa::drone_pro::sensors;
+namespace hs = hakoniwa::imu_gnss_sensors;
 
 namespace {
 

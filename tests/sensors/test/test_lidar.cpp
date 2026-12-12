@@ -2,8 +2,10 @@
 
 #include "hakoniwa/mujoco_sensors/lidar_sensor_adapter.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <functional>
@@ -402,6 +404,119 @@ TEST(Lidar, T_LID_U2_100_CastDistanceAndLog)
     EXPECT_EQ(columns[0].name, "points");
     EXPECT_EQ(columns[0].unit, "count");
     EXPECT_DOUBLE_EQ(values[0], 3.0);
+}
+
+TEST(Lidar, NoiselessScanMatchesStage4Bytes)
+{
+    ScriptedCaster caster;
+    const double distances[] = {0.05, 0.4, -1, 1.2, 2.89, 2.25, 1.24, -1, 2.56};
+    std::size_t ray = 0;
+    caster.distance = [&](const sa::Ray&) { return distances[ray++]; };
+    caster.object_id = [&](const sa::Ray&) { return static_cast<std::int32_t>(100 + ray); };
+    auto adapter = make(R"({"type":"lidar","update_rate":500,"scan_mode":"rotating",
+        "scan":{"horizontal":{"samples":3,"min_angle":-0.5,"max_angle":0.5},
+        "vertical":{"samples":3,"min_angle":-0.25,"max_angle":0.25}},
+        "range":{"min":0.1,"max":2.9,"resolution":0.5}})", caster);
+    ASSERT_NE(adapter, nullptr);
+    const auto scan = finish_scan(*adapter, caster, 0, 2);
+
+    // Captured from 612c6a5. Compare the field bytes without the struct's padding.
+    const float inf = std::numeric_limits<float>::infinity();
+    const float ranges[] = {-inf, 1, 1, 0.5F, 0x1.733334p+1F, inf, inf, 2.5F, 2.5F};
+    const sa::LidarPoint points[] = {
+        {0x1.c1528p-2F, -0x1.eaee88p-3F, 0, 0, 1, 0, 102},
+        {0x1.f0154ap-1F, 0, -0x1.faaeeep-3F, 0, 0, 0, 104},
+        {0x1.733334p+1F, 0, 0, 0, 1, 0, 105},
+        {0x1.360d4ep+1F, 0, 0x1.3cad54p-1F, 0, 2, 0, 106},
+        {0x1.b35a9cp-1F, 0x1.dbab7cp-2F, -0x1.faaeeep-3F, 0, 0, 0x1.0624dep-10F, 107},
+        {0x1.1018ap+1F, 0x1.294b2ep+0F, 0x1.3cad54p-1F, 0, 2, 0x1.0624dep-10F, 109},
+    };
+    ASSERT_EQ(scan.horizontal_count * scan.vertical_count, 9u);
+    ASSERT_EQ(scan.point_count, 6u);
+    EXPECT_EQ(scan.flags, sa::kSensorFlagSaturated);
+    EXPECT_EQ(std::memcmp(scan.ranges, ranges, sizeof ranges), 0);
+    for (std::size_t i = 0; i < scan.point_count; ++i) {
+        SCOPED_TRACE(i);
+        const auto& p = scan.points[i];
+        const auto& expected = points[i];
+        const float fields[] = {p.x, p.y, p.z, p.intensity, p.time_offset};
+        const float expected_fields[] = {expected.x, expected.y, expected.z, expected.intensity, expected.time_offset};
+        EXPECT_EQ(std::memcmp(fields, expected_fields, sizeof fields), 0);
+        EXPECT_EQ(p.ring, expected.ring);
+        EXPECT_EQ(p.object_id, expected.object_id);
+    }
+}
+
+TEST(Lidar, NoiseUsesFirstMatchingSigmaAndOnlyMeasurableReturns)
+{
+    constexpr std::uint32_t rays = 32768;
+    ScriptedCaster caster;
+    caster.distance = [](const sa::Ray& ray) {
+        const double y = ray.direction.y;
+        if (y < -0.5) return 2.0;
+        if (y < 0) return 5.0;
+        if (y < 0.3) return 7.0;
+        if (y < 0.6) return 0.05;
+        return -1.0;
+    };
+    auto adapter = make(lidar_config(rays, 1, "instant", 1000.0, R"(,
+        "accuracy":[{"range":{"min":1,"max":2},"stddev":0.08},
+                    {"range":{"min":2,"max":6},"percent":4},
+                    {"range":{"min":0,"max":0.1},"stddev":100}])"), caster);
+    ASSERT_NE(adapter, nullptr);
+    const auto scan = step(*adapter, caster, 0);
+    ASSERT_TRUE(scan.updated);
+    EXPECT_EQ(scan.flags, 0u);
+    double sums[2]{}, squares[2]{};
+    std::size_t counts[2]{};
+    const float inf = std::numeric_limits<float>::infinity();
+    for (std::uint32_t i = 0; i < rays; ++i) {
+        const double truth = caster.distance(caster.calls[0].rays[i]);
+        if (truth == 2 || truth == 5) {
+            const int group = truth == 2 ? 0 : 1;
+            const double error = scan.ranges[i] - truth;
+            sums[group] += error;
+            squares[group] += error * error;
+            ++counts[group];
+        } else {
+            EXPECT_EQ(scan.ranges[i], truth == 7 ? 7.0F : (truth > 0 ? -inf : inf));
+        }
+    }
+    const double sigma[] = {0.08, 0.2};
+    for (int group = 0; group < 2; ++group) {
+        ASSERT_GT(counts[group], 7000u);
+        const double mean = sums[group] / counts[group];
+        EXPECT_NEAR(mean, 0.0, 0.04 * sigma[group]);
+        EXPECT_NEAR(std::sqrt(squares[group] / counts[group] - mean * mean), sigma[group], 0.04 * sigma[group]);
+    }
+}
+
+TEST(Lidar, RoundsNoisyRangesBeforeClipping)
+{
+    constexpr std::size_t rays = 4096;
+    const std::string prefix = R"({"type":"lidar","update_rate":1000,"scan_mode":"instant",
+        "scan":{"horizontal":{"samples":4096,"min_angle":-1,"max_angle":1}},
+        "accuracy":[{"range":{"min":0,"max":2},"stddev":0.3}],"range":)";
+    ScriptedCaster raw_caster, rounded_caster;
+    raw_caster.distance = rounded_caster.distance = [](const sa::Ray& ray) {
+        return ray.direction.y < 0 ? 0.3 : 1.7;
+    };
+    auto raw = make(prefix + R"({"min":0,"max":10,"resolution":0}})", raw_caster);
+    auto rounded = make(prefix + R"({"min":0.18,"max":1.82,"resolution":0.25}})", rounded_caster);
+    ASSERT_NE(raw, nullptr);
+    ASSERT_NE(rounded, nullptr);
+    const auto noisy = step(*raw, raw_caster, 0);
+    const auto actual = step(*rounded, rounded_caster, 0);
+    EXPECT_EQ(actual.flags, sa::kSensorFlagSaturated);
+    bool low = false, high = false;
+    for (std::size_t i = 0; i < rays; ++i) {
+        const double quantized = std::round(noisy.ranges[i] / 0.25) * 0.25;
+        const float expected = static_cast<float>(std::clamp(quantized, 0.18, 1.82));
+        EXPECT_EQ(actual.ranges[i], expected) << i;
+        low |= expected == 0.18F;
+        high |= expected == 1.82F;
+    }
+    EXPECT_TRUE(low && high);
 }
 
 TEST(Lidar, T_LID_U3_010_GridAndModeValidation)

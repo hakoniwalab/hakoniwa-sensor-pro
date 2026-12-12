@@ -1,4 +1,4 @@
-// The Hakoniwa IMU adapter against the Drone PRO sensor models it wraps: the same
+// The Hakoniwa IMU adapter against the sensor models it wraps: the same
 // config, seed and inputs must give bit-identical values (only the FLU/FRD sign
 // changes at the boundary), with the interface's timing, flags and calibration.
 #include "hakoniwa/imu_gnss_sensors/hakoniwa_imu_sensor_adapter.hpp"
@@ -15,7 +15,7 @@
 
 namespace sa = hakoniwa::sensor_adapter;
 namespace model = hako::aircraft::impl;
-using hakoniwa::drone_pro::sensors::create_hakoniwa_imu_sensor_adapter;
+using hakoniwa::imu_gnss_sensors::create_hakoniwa_imu_sensor_adapter;
 
 namespace {
 
@@ -98,7 +98,7 @@ void bit_identical_to_the_models()
         timing &= out.gyro.updated == (k % 4 == 0) && out.accel.updated == (k % 4 == 0) &&
                   out.gyro.sample_time_ns == static_cast<std::uint64_t>(k - k % 4) * 1000000;
     }
-    check(identical, "adapter output is bit-identical to the Drone PRO models (FLU <-> FRD)");
+    check(identical, "adapter output is bit-identical to the sensor models (FLU <-> FRD)");
     check(timing, "measured on the 4 ms boundaries from time 0");
 
     sa::ImuCalibration cal{};

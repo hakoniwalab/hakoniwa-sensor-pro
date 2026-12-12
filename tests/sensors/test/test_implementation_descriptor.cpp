@@ -25,8 +25,8 @@ TEST(ImplementationDescriptor, ProvidesEveryAdapterOfThisLibraryAndNothingElse)
 {
     const auto* implementation = HAKO_SENSOR_ADAPTER_IMPLEMENTATION_ENTRY(hakoniwa)();
     ASSERT_NE(implementation, nullptr);
-#if defined(HAKO_SENSORS_WITH_DRONE_PRO) && HAKO_SENSORS_WITH_DRONE_PRO
-    // With the Drone PRO models: IMU, magnetometer, barometer and GPS as well.
+#if defined(HAKO_SENSORS_WITH_IMU_GNSS) && HAKO_SENSORS_WITH_IMU_GNSS
+    // With the IMU/GNSS models (src/imu_gnss): IMU, magnetometer, barometer and GPS as well.
     const std::vector<std::string> expected{"imu", "mag", "baro", "gps", "rangefinder", "lidar",
                                             "depth_camera", "rgb_camera", "force_torque", "joint"};
 #else

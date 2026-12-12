@@ -1,4 +1,4 @@
-// The Hakoniwa magnetometer, barometer and GPS adapters against the Drone PRO
+// The Hakoniwa magnetometer, barometer and GPS adapters against the
 // sensor models they wrap: the same config, seed and inputs must give
 // bit-identical values (only the FLU/FRD and NWU/NED signs change at the boundary).
 #include "hakoniwa/imu_gnss_sensors/hakoniwa_baro_sensor_adapter.hpp"
@@ -16,7 +16,7 @@
 
 namespace sa = hakoniwa::sensor_adapter;
 namespace model = hako::aircraft::impl;
-namespace hs = hakoniwa::drone_pro::sensors;
+namespace hs = hakoniwa::imu_gnss_sensors;
 
 namespace {
 

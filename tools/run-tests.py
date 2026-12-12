@@ -62,7 +62,7 @@ ID = {"ACC": "IMU", "GYR": "IMU", "MAG": "Magnetometer", "BAR": "Barometer", "GP
       "COM": "Common", "MJR": "Common", "MJI": "Common", "PLG": "Common"}
 
 # How the README names the sources of a binary set.
-SOURCE_LABELS = {"sensors-pro": "implementation", "drone-pro": "IMU and GNSS models",
+SOURCE_LABELS = {"sensors-pro": "implementation",
                  "sensor-adapter": "interface (hakoniwa-sensor-adapter)"}
 
 
