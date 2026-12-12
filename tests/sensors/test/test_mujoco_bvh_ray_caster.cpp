@@ -826,7 +826,7 @@ TEST(MujocoBvhRayCaster, T_MJR_B1_130_MeshEdgesAndVerticesMatchMjRayMeshBits)
     ASSERT_TRUE(caster.initialize(w.model, w.data, w.body("vehicle"), kMountOrigin, kMountRotation, error)) << error;
     const int geom = w.geom("first");
     const int mesh = w.model->geom_dataid[geom];
-#if defined(__APPLE__) && defined(__aarch64__) && !defined(mjUSESINGLE)
+#if !defined(mjUSESINGLE) && ((defined(__APPLE__) && defined(__aarch64__)) || defined(__x86_64__) || defined(_M_X64))
     if (mj_version() == 3016000) ASSERT_GE(BvhAccess::mesh_roots(caster)[mesh], 0);
 #endif
     const int vert = w.model->mesh_vertadr[mesh];
@@ -972,7 +972,7 @@ TEST(MujocoBvhRayCaster, T_MJR_B1_160_HeightFieldFacesAndGridEdgesMatchMjRayHfie
     ms::MujocoBvhRayCaster caster;
     std::string error;
     ASSERT_TRUE(caster.initialize(w.model, w.data, w.body("vehicle"), kMountOrigin, kMountRotation, error)) << error;
-#if defined(__APPLE__) && defined(__aarch64__) && !defined(mjUSESINGLE)
+#if !defined(mjUSESINGLE) && ((defined(__APPLE__) && defined(__aarch64__)) || defined(__x86_64__) || defined(_M_X64))
     if (mj_version() == 3016000) ASSERT_FALSE(BvhAccess::height_fields(caster).front().blocks.empty());
 #endif
     struct Case { const char* name; mjtNum p[3]; mjtNum v[3]; bool hit; };
