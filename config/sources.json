@@ -5,13 +5,13 @@
       "repository": "hakoniwalab/hakoniwa-mujoco-sensors-pro",
       "visibility": "private",
       "checkout": "../hakoniwa-mujoco-sensors-pro",
-      "revision": "bb6c2eeb01b1275851d750c459cd2189cbf65bc6"
+      "revision": "c1494215c2cce043a5c1e8779feb5f63f1100b1a"
     },
     "sensor-adapter": {
       "repository": "hakoniwalab/hakoniwa-sensor-adapter",
       "visibility": "public",
       "checkout": "../hakoniwa-sensor-adapter",
-      "revision": "dd0b23bca54c756fc9fc20e4edb0a54458abd3ab",
+      "revision": "be1940d6334b78531bcbdaa021fcde722c53d230",
       "specification_revision": "dd0b23bca54c756fc9fc20e4edb0a54458abd3ab"
     },
     "drone-core": {

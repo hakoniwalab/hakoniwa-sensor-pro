@@ -2,6 +2,7 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdlib>
 #include <optional>
@@ -16,6 +17,9 @@
 
 namespace sa = hakoniwa::sensor_adapter;
 namespace ms = hakoniwa::mujoco_sensors;
+
+// M_PI is not standard C++ (MSVC defines it only with _USE_MATH_DEFINES).
+constexpr double kPi = 3.14159265358979323846;
 
 namespace hakoniwa::mujoco_sensors {
 
@@ -115,9 +119,9 @@ std::vector<sa::Ray> fan()
 {
     std::vector<sa::Ray> rays;
     for (int e = -6; e <= 6; ++e) {
-        const double el = e * M_PI / 18.0;
+        const double el = e * kPi / 18.0;
         for (int a = 0; a < 72; ++a) {
-            const double az = a * 2.0 * M_PI / 72.0;
+            const double az = a * 2.0 * kPi / 72.0;
             sa::Ray ray{};
             ray.direction = {std::cos(el) * std::cos(az), std::cos(el) * std::sin(az), std::sin(el)};
             rays.push_back(ray);
@@ -494,7 +498,7 @@ TEST(MujocoBvhRayCaster, T_MJR_B1_080_ThreadsGiveTheSameHits)
     for (int e = 0; e < 120; ++e) {
         const double el = -1.2 + e * 0.02;
         for (int a = 0; a < 360; ++a) {
-            const double az = a * M_PI / 180.0;
+            const double az = a * kPi / 180.0;
             sa::Ray r{};
             r.direction = {std::cos(el) * std::cos(az), std::cos(el) * std::sin(az), std::sin(el)};
             rays.push_back(r);

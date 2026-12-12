@@ -141,12 +141,24 @@ inline Truth truth_at(const std::string& motion, int step)
 
 inline sa::GeodeticPosition gps_origin() { return {35.0, 139.0, 40.0}; }
 
-// "%a" keeps every bit of a double.
+// "%a" keeps every bit of a double. The C libraries differ in trailing zeros
+// (MSVC "0x1.0068000000000p+15", glibc and macOS "0x1.0068p+15"): drop them, so the
+// text is the same everywhere.
 inline void put(std::string& line, double value)
 {
     char buffer[64];
-    std::snprintf(buffer, sizeof(buffer), ",%a", value);
-    line += buffer;
+    std::snprintf(buffer, sizeof(buffer), "%a", value);
+    std::string text(buffer);
+    const auto dot = text.find('.');
+    const auto exponent = text.find('p');
+    if (dot != std::string::npos && exponent != std::string::npos && dot < exponent) {
+        auto end = exponent;
+        while (end > dot + 1 && text[end - 1] == '0') --end;
+        if (end == dot + 1) end = dot;
+        text.erase(end, exponent - end);
+    }
+    line += ',';
+    line += text;
 }
 inline void put(std::string& line, std::uint64_t value)
 {

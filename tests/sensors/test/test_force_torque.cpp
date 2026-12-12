@@ -2,6 +2,7 @@
 // against independently computed expectations, tare, flags, seeds, reset and the config.
 #include <gtest/gtest.h>
 
+#include <array>
 #include <cmath>
 #include <cstdio>
 #include <fstream>
