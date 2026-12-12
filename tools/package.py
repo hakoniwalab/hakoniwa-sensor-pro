@@ -29,6 +29,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--version", required=True)
     ap.add_argument("--dist", default=str(ROOT / "dist" / platform_name()))
+    ap.add_argument("--out-dir", default=str(ROOT / "dist"), help="where the archive and its .sha256 are written")
     args = ap.parse_args()
 
     dist = Path(args.dist).resolve()
@@ -52,7 +53,9 @@ def main():
     if missing:
         sys.exit(f"license files missing: {missing}")
     name = f"hakoniwa-sensor-pro-{args.version}-{manifest['platform']}"
-    out = ROOT / "dist" / f"{name}.zip"
+    out_dir = Path(args.out_dir).resolve()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out = out_dir / f"{name}.zip"
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         for p in sorted(dist.rglob("*")):
             if p.is_file():
@@ -60,7 +63,7 @@ def main():
         for f in license_files:
             z.write(f, f"{name}/{f.name}")
     digest = hashlib.sha256(out.read_bytes()).hexdigest()
-    (ROOT / "dist" / f"{name}.zip.sha256").write_text(f"{digest}  {out.name}\n")
+    (out_dir / f"{name}.zip.sha256").write_bytes((f"{digest}  {out.name}\n").encode())
     print(f"{out} ({out.stat().st_size} bytes)\nsha256 {digest}")
 
 

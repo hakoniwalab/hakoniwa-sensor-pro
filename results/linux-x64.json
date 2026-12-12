@@ -1,25 +1,21 @@
 {
   "platform": "linux-x64",
-  "run": "2026-11-20 23:31 UTC",
-  "total": 275,
-  "passed": 275,
+  "run": "2026-12-12 10:36 UTC",
+  "total": 317,
+  "passed": 317,
   "failed": [],
   "ctest_exit": 0,
   "excluded": "",
   "binaries": {
-    "built": "2026-11-20T23:17:35Z",
+    "built": "2026-12-12T10:35:28Z",
     "sources": {
       "sensors-pro": {
         "repository": "hakoniwalab/hakoniwa-mujoco-sensors-pro",
-        "revision": "cd417069a8b0b74d0d4ad3ea523e50ac076ed471"
-      },
-      "drone-pro": {
-        "repository": "hakoniwalab/hakoniwa-drone-pro",
-        "revision": "2732fc53f2a2027905f7ca49c21b25e36fe9cc7c"
+        "revision": "fbc849c5b9d5c09d17626fd729c3cb02319dc016"
       },
       "sensor-adapter": {
         "repository": "hakoniwalab/hakoniwa-sensor-adapter",
-        "revision": "a68186d7aa3d208e20d95bbc766dd09a8754ae90"
+        "revision": "be1940d6334b78531bcbdaa021fcde722c53d230"
       }
     },
     "toolchain": {
@@ -29,7 +25,7 @@
       "mujoco_library": "libmujoco.so.3.16.0",
       "mujoco_version": "3.16.0"
     },
-    "manifest_sha256": "99454654cf96b727074359bc3bb18c2ed0ed6318b81ba9ef4c9ebf598fdd5cb0"
+    "manifest_sha256": "4a6b6f8317bea9ad256db04b8aad3eac3e98659f458d2e606112f9bdc6ab0534"
   },
   "by_sensor": {
     "Rangefinder": {
@@ -44,8 +40,8 @@
     },
     "2D/3D LiDAR": {
       "model": {
-        "total": 12,
-        "passed": 12
+        "total": 16,
+        "passed": 16
       },
       "mujoco": {
         "total": 2,
@@ -94,8 +90,8 @@
     },
     "Common": {
       "model": {
-        "total": 39,
-        "passed": 39
+        "total": 77,
+        "passed": 77
       },
       "mujoco": {
         "total": 16,
@@ -149,6 +145,9 @@
     "Lidar.T_LID_U2_080_SaturationFlag": true,
     "Lidar.T_LID_U2_090_HeldScanAndBufferSwap": true,
     "Lidar.T_LID_U2_100_CastDistanceAndLog": true,
+    "Lidar.NoiselessScanMatchesStage4Bytes": true,
+    "Lidar.NoiseUsesFirstMatchingSigmaAndOnlyMeasurableReturns": true,
+    "Lidar.RoundsNoisyRangesBeforeClipping": true,
     "Lidar.T_LID_U3_010_GridAndModeValidation": true,
     "DepthCamera.T_DEP_U2_010_OutputAndCameraInfo": true,
     "DepthCamera.T_DEP_U2_020_PlanarAndPerspective": true,
@@ -355,6 +354,7 @@
     "SensorModels.T_GPS_U2_030_040_ResetAndIndependentRandomStreams": true,
     "SensorModels.T_GPS_U2_NotificationIncludesGpsAndIsOncePerAircraft": true,
     "SensorModels.T_COM_U1_160_PeriodNotWholeStepsWarns": true,
+    "ImuGnssBaseline.SameAsRecorded": true,
     "PublicImuGnssSpec.T_COM_U2_020_ValueCreatedOnBoundaryAndHeldUntilTheNext": true,
     "PublicImuGnssSpec.T_COM_I1_050_UpdatePeriodMeasuresAndEmitsEveryFourSteps": true,
     "PublicImuGnssSpec.GyroOmittedSensitivityMatchesExplicitIdentity": true,
@@ -368,10 +368,48 @@
     "MujocoRayCaster.T_MJR_I1_040_EnforcesMaximumDistance": true,
     "MujocoRayCaster.T_MJR_I1_050_RejectsInvalidInitializationAndUse": true,
     "MujocoRayCaster.T_MJR_I1_060_DoesNotModifyModelOrData": true,
+    "MujocoBvhRayCaster.T_MJR_B1_010_SameHitsAsMjRayOnEveryGeomKind": true,
+    "MujocoBvhRayCaster.T_MJR_B1_020_SkipsTransparentGeoms": true,
+    "MujocoBvhRayCaster.T_MJR_B1_030_EqualDistancesPickTheSmallerGeomId": true,
+    "MujocoBvhRayCaster.T_MJR_B1_040_FollowsMovingBodies": true,
+    "MujocoBvhRayCaster.T_MJR_B1_050_EnforcesMaximumDistance": true,
+    "MujocoBvhRayCaster.T_MJR_B1_060_DoesNotModifyModelOrData": true,
+    "MujocoBvhRayCaster.T_MJR_B1_070_RejectsInvalidInitializationAndUse": true,
+    "MujocoBvhRayCaster.T_MJR_B1_080_ThreadsGiveTheSameHits": true,
+    "MujocoBvhRayCaster.T_MJR_B1_090_HitsWorldGeomsThatCollideWithNothing": true,
+    "MujocoBvhRayCaster.T_MJR_B1_100_LeafBoundsContainEachGeom": true,
+    "MujocoBvhRayCaster.T_MJR_B1_110_MatchesMjRayWithOverlappingGeoms": true,
+    "MujocoBvhRayCaster.T_MJR_B1_120_PacketsMatchSingleRayBits": true,
+    "MujocoBvhRayCaster.T_MJR_B1_130_MeshEdgesAndVerticesMatchMjRayMeshBits": true,
+    "MujocoBvhRayCaster.T_MJR_B1_140_OverlappingMeshHitsKeepLowerGeomId": true,
+    "MujocoBvhRayCaster.T_MJR_B1_150_SharedMeshUsesCurrentMovingBodyPose": true,
+    "MujocoBvhRayCaster.T_MJR_B1_160_HeightFieldFacesAndGridEdgesMatchMjRayHfieldBits": true,
+    "MujocoBvhRayCaster.T_MJR_B1_170_HeightFieldWalkAcrossBlocksMatchesMjRayHfieldBits": true,
+    "MujocoBvhRayCaster.T_MJR_B1_180_NearerGeomLimitsHeightFieldInScalarAndPacketCasts": true,
+    "MujocoBvhRayCaster.T_MJR_B1_190_NearlyCoplanarHeightFieldRayKeepsMjRayHfieldHit": true,
+    "MujocoRayCasterProvider.T_MJR_P1_010_SameHitsAsMjRay": true,
+    "MujocoRayCasterProvider.T_MJR_P1_020_ExcludesMountAndRootSubtrees": true,
+    "MujocoRayCasterProvider.T_MJR_P1_030_RefusesAnotherMujocoVersion": true,
+    "RayCastThreadPool.T_MJR_T1_010_CoversEveryIndexOnce": true,
+    "RayCastThreadPool.T_MJR_T1_020_ServesConcurrentCallers": true,
+    "RayCastThreadPool.T_MJR_T1_030_ThreadCountFromHostOrEnvironment": true,
+    "RayCasterProviderSpec.EntryPointAndVersion": true,
+    "RayCasterProviderSpec.RefusesAnotherEngineVersion": true,
+    "RayCasterProviderSpec.RefusesUnknownOrWorldMount": true,
+    "RayCasterProviderSpec.SameHitsAsMjRay": true,
+    "RayCasterProviderSpec.OneWorldServesEverySensor": true,
+    "RayCasterProviderSpec.NoHitBeyondMaxDistance": true,
+    "RayCasterProviderSpec.VisualOnlyHitTransparentNot": true,
+    "RayCasterProviderSpec.ExcludedSubtrees": true,
+    "RayCasterProviderSpec.TieGoesToSmallerGeomIndex": true,
+    "RayCasterProviderSpec.HitsDoNotDependOnThreads": true,
+    "RayCasterProviderSpec.MovingBodyAtTheLastStep": true,
+    "RayCasterProviderSpec.CastWritesNeitherModelNorData": true,
     "MujocoMount.T_MJR_I1_070_BodyMountEqualsSite": true,
     "MujocoMount.T_MJR_I1_070_BodySubtreeIsTheVehicle": true,
     "Rangefinder.T_RNG_I1_010_PitchedOverGround": true,
     "Lidar.T_LID_I1_020_MujocoRoomAndMotionDistortion": true,
+    "Lidar.SeededScansMatchAcrossProviderThreadsAndColumnSchedules": true,
     "DepthCamera.T_DEP_I1_010_MujocoRayGeometry": true,
     "MujocoForceTorque.HangingToolReadsItsWeight": true,
     "MujocoForceTorque.RotatedSiteAxes": true,

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """The binary set carries no path of the machine it was built on.
 
-1. No file of the binary set contains a home-directory or Homebrew path (/Users/, /home/, /opt/homebrew).
+1. No file of the binary set contains a home-directory or Homebrew path (/Users/, /home/, /opt/homebrew,
+   C:/Users/ or C:\\Users\\ on Windows).
 2. The shared library (the external sensor plugin) has no run-time search path (macOS LC_RPATH,
-   Linux RPATH/RUNPATH): the host supplies the Hakoniwa, MuJoCo and GLFW libraries.
+   Linux RPATH/RUNPATH; a Windows DLL has none): the host supplies the Hakoniwa, MuJoCo and GLFW libraries.
 
     python3 no_build_paths.py <binary set>
 """
@@ -13,7 +14,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-BUILD_PATH = re.compile(rb"/Users/|/home/|/opt/homebrew")
+BUILD_PATH = re.compile(rb"/Users/|/home/|/opt/homebrew|[A-Za-z]:\\Users\\")
 
 
 def main():
@@ -24,8 +25,11 @@ def main():
         if hits:
             print(f"FAIL: {f.relative_to(dist)} contains {hits}")
             failures += 1
-    plugin = dist / "lib" / "hakoniwa_mujoco_sensors_plugin.so"
-    if platform.system() == "Darwin":
+    plugin = dist / "lib" / ("hakoniwa_mujoco_sensors_plugin.dll" if platform.system() == "Windows"
+                             else "hakoniwa_mujoco_sensors_plugin.so")
+    if platform.system() == "Windows":
+        rpath = False  # a DLL carries no search path; Windows finds its DLLs beside the program or on PATH
+    elif platform.system() == "Darwin":
         out = subprocess.run(["otool", "-l", str(plugin)], check=True, capture_output=True, text=True).stdout
         rpath = "LC_RPATH" in out
     else:

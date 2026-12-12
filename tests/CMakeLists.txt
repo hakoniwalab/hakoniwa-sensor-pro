@@ -38,23 +38,37 @@ endif()
 find_package(GTest REQUIRED)
 include(GoogleTest)
 enable_testing()
+if(WIN32)
+    # Windows finds a program's DLLs beside it (no rpath): they are copied there after each link (end of this
+    # file), so the gtest cases are listed when ctest runs.
+    set(CMAKE_GTEST_DISCOVER_TESTS_DISCOVERY_MODE PRE_TEST)
+endif()
 
 # The binaries. The IMU, magnetometer, barometer and GPS models are in their own two
 # libraries, which the adapters library needs.
 set(_lib "${HAKO_SENSOR_PRO_DIST}/lib")
-add_library(hakoniwa_drone_pro_sensor_models STATIC IMPORTED)
-set_target_properties(hakoniwa_drone_pro_sensor_models PROPERTIES
-    IMPORTED_LOCATION "${_lib}/libhakoniwa_imu_gnss_sensor_models.a"
+if(WIN32)
+    set(_a "")             # <name>.lib, hakoniwa_mujoco_sensors_plugin.dll
+    set(_a_suffix ".lib")
+    set(_plugin "${_lib}/hakoniwa_mujoco_sensors_plugin.dll")
+else()
+    set(_a "lib")          # lib<name>.a, hakoniwa_mujoco_sensors_plugin.so
+    set(_a_suffix ".a")
+    set(_plugin "${_lib}/hakoniwa_mujoco_sensors_plugin.so")
+endif()
+add_library(hakoniwa_imu_gnss_sensor_models STATIC IMPORTED)
+set_target_properties(hakoniwa_imu_gnss_sensor_models PROPERTIES
+    IMPORTED_LOCATION "${_lib}/${_a}hakoniwa_imu_gnss_sensor_models${_a_suffix}"
     INTERFACE_LINK_LIBRARIES nlohmann_json::nlohmann_json)
-add_library(hakoniwa_drone_pro_sensor_adapters STATIC IMPORTED)
-set_target_properties(hakoniwa_drone_pro_sensor_adapters PROPERTIES
-    IMPORTED_LOCATION "${_lib}/libhakoniwa_imu_gnss_sensor_adapters.a"
-    INTERFACE_LINK_LIBRARIES "hakoniwa_sensor_adapter;hakoniwa_drone_pro_sensor_models")
+add_library(hakoniwa_imu_gnss_sensor_adapters STATIC IMPORTED)
+set_target_properties(hakoniwa_imu_gnss_sensor_adapters PROPERTIES
+    IMPORTED_LOCATION "${_lib}/${_a}hakoniwa_imu_gnss_sensor_adapters${_a_suffix}"
+    INTERFACE_LINK_LIBRARIES "hakoniwa_sensor_adapter;hakoniwa_imu_gnss_sensor_models")
 add_library(hakoniwa_mujoco_sensors_adapters STATIC IMPORTED)
 set_target_properties(hakoniwa_mujoco_sensors_adapters PROPERTIES
-    IMPORTED_LOCATION "${_lib}/libhakoniwa_mujoco_sensors_adapters.a"
+    IMPORTED_LOCATION "${_lib}/${_a}hakoniwa_mujoco_sensors_adapters${_a_suffix}"
     INTERFACE_INCLUDE_DIRECTORIES "${HAKO_SENSOR_PRO_DIST}/include"
-    INTERFACE_LINK_LIBRARIES "hakoniwa_drone_pro_sensor_adapters;hakoniwa_sensor_adapter;nlohmann_json::nlohmann_json")
+    INTERFACE_LINK_LIBRARIES "hakoniwa_imu_gnss_sensor_adapters;hakoniwa_sensor_adapter;nlohmann_json::nlohmann_json")
 
 set(_s "${CMAKE_CURRENT_SOURCE_DIR}/sensors")
 set(_config "HAKO_SENSORS_CONFIG_DIR=\"${_s}/config\"")
@@ -91,7 +105,7 @@ foreach(name test_force_torque_spec test_joint_spec)
     target_compile_definitions(${name} PRIVATE ${_config})
     gtest_discover_tests(${name})
 endforeach()
-target_compile_definitions(test_implementation_descriptor PRIVATE HAKO_SENSORS_WITH_DRONE_PRO=1)
+target_compile_definitions(test_implementation_descriptor PRIVATE HAKO_SENSORS_WITH_IMU_GNSS=1)
 foreach(sensor rangefinder lidar depth_camera rgb_camera)
     sensor_test(${sensor}_adapter_test ${sensor}_adapter hakoniwa_mujoco_sensors_adapters)
 endforeach()
@@ -99,24 +113,31 @@ endforeach()
 # --- IMU, magnetometer, barometer and GNSS ---
 # These tests use the model classes directly, through the public headers in include/hakoniwa/imu_gnss_sensors.
 set(_d "${CMAKE_CURRENT_SOURCE_DIR}/imu-gnss")
-set_property(TARGET hakoniwa_drone_pro_sensor_models APPEND PROPERTY
+set_property(TARGET hakoniwa_imu_gnss_sensor_models APPEND PROPERTY
     INTERFACE_INCLUDE_DIRECTORIES "${HAKO_SENSOR_PRO_DIST}/include")
-set_property(TARGET hakoniwa_drone_pro_sensor_models APPEND PROPERTY
+set_property(TARGET hakoniwa_imu_gnss_sensor_models APPEND PROPERTY
     INTERFACE_COMPILE_DEFINITIONS HAKO_ENABLE_SENSOR_MODEL_V2)
 add_executable(test_sensor_models ${_d}/src/test/test_sensor_models.cpp)
-target_link_libraries(test_sensor_models PRIVATE hakoniwa_drone_pro_sensor_models GTest::gtest_main)
+target_link_libraries(test_sensor_models PRIVATE hakoniwa_imu_gnss_sensor_models GTest::gtest_main)
 target_compile_definitions(test_sensor_models PRIVATE HAKO_TEST_PROJECT_ROOT="${_d}")
 gtest_discover_tests(test_sensor_models)
 foreach(name test_hakoniwa_imu_sensor_adapter test_hakoniwa_mag_baro_gps_sensor_adapters)
     add_executable(${name} ${_d}/sensors/test/${name}.cpp)
-    target_link_libraries(${name} PRIVATE hakoniwa_drone_pro_sensor_adapters hakoniwa_drone_pro_sensor_models)
+    target_link_libraries(${name} PRIVATE hakoniwa_imu_gnss_sensor_adapters hakoniwa_imu_gnss_sensor_models)
     target_compile_definitions(${name} PRIVATE HAKO_SENSORS_CONFIG_DIR="${_d}/sensors/config")
     string(REPLACE "test_" "" _test ${name})
     add_test(NAME ${_test} COMMAND ${name})
 endforeach()
+# The IMU/GNSS outputs against the baseline recorded before the models were taken into Sensor PRO.
+add_executable(test_imu_gnss_baseline ${_s}/test/test_imu_gnss_baseline.cpp)
+target_include_directories(test_imu_gnss_baseline PRIVATE ${_s}/test)
+target_link_libraries(test_imu_gnss_baseline PRIVATE hakoniwa_mujoco_sensors_adapters GTest::gtest_main)
+target_compile_definitions(test_imu_gnss_baseline
+    PRIVATE HAKO_IMU_GNSS_BASELINE_DIR="${_s}/test/data/imu-gnss-baseline")
+gtest_discover_tests(test_imu_gnss_baseline)
 add_executable(test_imu_gnss_spec public/test_imu_gnss_spec.cpp)
 target_link_libraries(test_imu_gnss_spec PRIVATE
-    hakoniwa_drone_pro_sensor_adapters hakoniwa_drone_pro_sensor_models GTest::gtest_main)
+    hakoniwa_imu_gnss_sensor_adapters hakoniwa_imu_gnss_sensor_models GTest::gtest_main)
 target_compile_definitions(test_imu_gnss_spec PRIVATE HAKO_SENSORS_CONFIG_DIR="${_d}/sensors/config")
 gtest_discover_tests(test_imu_gnss_spec)
 
@@ -126,7 +147,7 @@ set(HAKO_MUJOCO_LIBRARY "" CACHE FILEPATH "MuJoCo library")
 if(HAKO_MUJOCO_ROOT AND HAKO_MUJOCO_LIBRARY)
     add_library(hakoniwa_mujoco_sensors_mujoco STATIC IMPORTED)
     set_target_properties(hakoniwa_mujoco_sensors_mujoco PROPERTIES
-        IMPORTED_LOCATION "${_lib}/libhakoniwa_mujoco_sensors_mujoco.a"
+        IMPORTED_LOCATION "${_lib}/${_a}hakoniwa_mujoco_sensors_mujoco${_a_suffix}"
         INTERFACE_INCLUDE_DIRECTORIES "${HAKO_SENSOR_PRO_DIST}/include;${HAKO_MUJOCO_ROOT}/include"
         INTERFACE_LINK_LIBRARIES "hakoniwa_sensor_adapter;${HAKO_MUJOCO_LIBRARY}")
     if(APPLE)
@@ -137,10 +158,15 @@ if(HAKO_MUJOCO_ROOT AND HAKO_MUJOCO_LIBRARY)
     find_package(glfw3 3.3 REQUIRED)
     add_library(hakoniwa_mujoco_sensors_renderer STATIC IMPORTED)
     set_target_properties(hakoniwa_mujoco_sensors_renderer PROPERTIES
-        IMPORTED_LOCATION "${_lib}/libhakoniwa_mujoco_sensors_renderer.a"
+        IMPORTED_LOCATION "${_lib}/${_a}hakoniwa_mujoco_sensors_renderer${_a_suffix}"
         INTERFACE_LINK_LIBRARIES "hakoniwa_mujoco_sensors_mujoco;OpenGL::GL;glfw")
 
     sensor_gtest(test_mujoco_ray_caster hakoniwa_mujoco_sensors_mujoco)
+    sensor_gtest(test_mujoco_bvh_ray_caster hakoniwa_mujoco_sensors_mujoco)
+    # The ray caster provider through its public entry point (written from the specification).
+    add_executable(test_ray_caster_provider_spec public/test_ray_caster_provider_spec.cpp)
+    target_link_libraries(test_ray_caster_provider_spec PRIVATE hakoniwa_mujoco_sensors_mujoco GTest::gtest_main)
+    gtest_discover_tests(test_ray_caster_provider_spec)
     sensor_gtest(test_mujoco_mount hakoniwa_mujoco_sensors_renderer)
     target_compile_definitions(test_mujoco_mount PRIVATE HAKO_TEST_WITH_RENDERER)
     foreach(name test_mujoco_rangefinder test_mujoco_lidar test_mujoco_depth_camera
@@ -174,11 +200,29 @@ if(HAKO_MUJOCO_ROOT AND HAKO_MUJOCO_LIBRARY)
         # macOS: the plugin's @rpath references resolve through the loading executable's run paths.
         set_target_properties(test_plugin_spec PROPERTIES BUILD_RPATH "${_plugin_lib_dirs}")
         target_compile_definitions(test_plugin_spec PRIVATE
-            HAKO_EXTERNAL_SENSOR_PLUGIN_PATH="${_lib}/hakoniwa_mujoco_sensors_plugin.so"
+            HAKO_EXTERNAL_SENSOR_PLUGIN_PATH="${_plugin}"
             HAKO_SENSORS_CONFIG_DIR="${_s}/config"
             HAKO_EXPECTED_MUJOCO_VERSION="${_mujoco_version}")
         # Linux: a dlopen'ed library's dependencies are found through LD_LIBRARY_PATH.
         string(REPLACE ";" ":" _plugin_lib_path "${_plugin_lib_dirs}")
         gtest_discover_tests(test_plugin_spec PROPERTIES ENVIRONMENT "LD_LIBRARY_PATH=${_plugin_lib_path}")
     endif()
+endif()
+
+if(WIN32 AND HAKO_MUJOCO_ROOT AND HAKO_MUJOCO_LIBRARY)
+    # Copy MuJoCo's DLL and the DLLs of the imported targets (GoogleTest, GLFW) beside every test program,
+    # one program at a time (programs link in parallel into one directory).
+    get_property(_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
+    foreach(_target IN LISTS _targets)
+        get_target_property(_type ${_target} TYPE)
+        if(_type STREQUAL "EXECUTABLE")
+            set(_dlls "${HAKO_MUJOCO_ROOT}/bin/mujoco.dll")
+            if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.21)
+                list(APPEND _dlls "$<TARGET_RUNTIME_DLLS:${_target}>")
+            endif()
+            add_custom_command(TARGET ${_target} POST_BUILD
+                COMMAND ${CMAKE_COMMAND} "-DDLLS=$<JOIN:${_dlls},*>" "-DDEST=$<TARGET_FILE_DIR:${_target}>"
+                    -P "${CMAKE_CURRENT_SOURCE_DIR}/copy_dlls.cmake")
+        endif()
+    endforeach()
 endif()

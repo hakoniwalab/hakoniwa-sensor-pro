@@ -123,6 +123,26 @@
     },
     {
       "source": "sensors-pro",
+      "from": "test/test_mujoco_bvh_ray_caster.cpp",
+      "to": "tests/sensors/test/test_mujoco_bvh_ray_caster.cpp"
+    },
+    {
+      "source": "sensors-pro",
+      "from": "test/test_imu_gnss_baseline.cpp",
+      "to": "tests/sensors/test/test_imu_gnss_baseline.cpp"
+    },
+    {
+      "source": "sensors-pro",
+      "from": "test/imu_gnss_baseline/imu_gnss_baseline.hpp",
+      "to": "tests/sensors/test/imu_gnss_baseline/imu_gnss_baseline.hpp"
+    },
+    {
+      "source": "sensors-pro",
+      "from": "test/data/imu-gnss-baseline/",
+      "to": "tests/sensors/test/data/imu-gnss-baseline/"
+    },
+    {
+      "source": "sensors-pro",
       "from": "test/test_mujoco_mount.cpp",
       "to": "tests/sensors/test/test_mujoco_mount.cpp"
     },
@@ -182,58 +202,58 @@
       "to": "tests/sensors/test/mujoco_rgb_camera_test.cpp"
     },
     {
-      "source": "drone-pro",
-      "from": "sensors/include/hakoniwa/imu_gnss_sensors/",
+      "source": "sensors-pro",
+      "from": "src/imu_gnss/sensors/include/hakoniwa/imu_gnss_sensors/",
       "to": "include/hakoniwa/imu_gnss_sensors/"
     },
     {
-      "source": "drone-pro",
-      "from": "src/test/test_sensor_models.cpp",
+      "source": "sensors-pro",
+      "from": "src/imu_gnss/src/test/test_sensor_models.cpp",
       "to": "tests/imu-gnss/src/test/test_sensor_models.cpp"
     },
     {
-      "source": "drone-pro",
-      "from": "src/test/data/px4_board_rotation_cases.json",
+      "source": "sensors-pro",
+      "from": "src/imu_gnss/src/test/data/px4_board_rotation_cases.json",
       "to": "tests/imu-gnss/src/test/data/px4_board_rotation_cases.json"
     },
     {
-      "source": "drone-pro",
-      "from": "src/test/data/ardupilot_board_rotation_cases.json",
+      "source": "sensors-pro",
+      "from": "src/imu_gnss/src/test/data/ardupilot_board_rotation_cases.json",
       "to": "tests/imu-gnss/src/test/data/ardupilot_board_rotation_cases.json"
     },
     {
-      "source": "drone-pro",
-      "from": "sensors/test/test_hakoniwa_imu_sensor_adapter.cpp",
+      "source": "sensors-pro",
+      "from": "src/imu_gnss/sensors/test/test_hakoniwa_imu_sensor_adapter.cpp",
       "to": "tests/imu-gnss/sensors/test/test_hakoniwa_imu_sensor_adapter.cpp"
     },
     {
-      "source": "drone-pro",
-      "from": "sensors/test/test_hakoniwa_mag_baro_gps_sensor_adapters.cpp",
+      "source": "sensors-pro",
+      "from": "src/imu_gnss/sensors/test/test_hakoniwa_mag_baro_gps_sensor_adapters.cpp",
       "to": "tests/imu-gnss/sensors/test/test_hakoniwa_mag_baro_gps_sensor_adapters.cpp"
     },
     {
-      "source": "drone-pro",
-      "from": "sensors/config/imu-full.json",
+      "source": "sensors-pro",
+      "from": "src/imu_gnss/sensors/config/imu-full.json",
       "to": "tests/imu-gnss/sensors/config/imu-full.json"
     },
     {
-      "source": "drone-pro",
-      "from": "sensors/config/imu-mounted.json",
+      "source": "sensors-pro",
+      "from": "src/imu_gnss/sensors/config/imu-mounted.json",
       "to": "tests/imu-gnss/sensors/config/imu-mounted.json"
     },
     {
-      "source": "drone-pro",
-      "from": "sensors/config/imu-small-range.json",
+      "source": "sensors-pro",
+      "from": "src/imu_gnss/sensors/config/imu-small-range.json",
       "to": "tests/imu-gnss/sensors/config/imu-small-range.json"
     },
     {
-      "source": "drone-pro",
-      "from": "sensors/config/mag-baro-gps-full.json",
+      "source": "sensors-pro",
+      "from": "src/imu_gnss/sensors/config/mag-baro-gps-full.json",
       "to": "tests/imu-gnss/sensors/config/mag-baro-gps-full.json"
     },
     {
-      "source": "drone-pro",
-      "from": "sensors/config/mag-baro-gps-mounted.json",
+      "source": "sensors-pro",
+      "from": "src/imu_gnss/sensors/config/mag-baro-gps-mounted.json",
       "to": "tests/imu-gnss/sensors/config/mag-baro-gps-mounted.json"
     }
   ]

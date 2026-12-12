@@ -1,0 +1,18 @@
+{
+  "description": "The MuJoCo release the binaries are built and tested with (version in MUJOCO_VERSION.txt): one package per platform, checked against its SHA-256 by tools/hako.py configure.",
+  "url": "https://github.com/google-deepmind/mujoco/releases/download/{version}/{package}",
+  "platforms": {
+    "macos-arm64": {
+      "package": "mujoco-{version}-macos-universal2.dmg",
+      "sha256": "e31ab79c0a5e4280649329f9812b6a402f3c3e416cee04f2f658e5ee26a4d85f"
+    },
+    "linux-x64": {
+      "package": "mujoco-{version}-linux-x86_64.tar.gz",
+      "sha256": "139577c541d43716a63992ab698cbc7b09788b1d547fb82b682d59b40ef49b9d"
+    },
+    "windows-x64": {
+      "package": "mujoco-{version}-windows-x86_64.zip",
+      "sha256": "0e25e6fc21fa8d6d214481d9d8a50e2649a7f1fba39c0176be4b8198cc6d84c3"
+    }
+  }
+}

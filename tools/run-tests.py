@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import traceability  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
+WINDOWS = sys.platform == "win32"
 BEGIN, END = "<!-- test-status:begin -->", "<!-- test-status:end -->"
 
 SENSORS = ["Joint", "Force-torque", "IMU", "Magnetometer", "Barometer", "GNSS",
@@ -62,7 +63,7 @@ ID = {"ACC": "IMU", "GYR": "IMU", "MAG": "Magnetometer", "BAR": "Barometer", "GP
       "COM": "Common", "MJR": "Common", "MJI": "Common", "PLG": "Common"}
 
 # How the README names the sources of a binary set.
-SOURCE_LABELS = {"sensors-pro": "implementation", "drone-pro": "IMU and GNSS models",
+SOURCE_LABELS = {"sensors-pro": "implementation",
                  "sensor-adapter": "interface (hakoniwa-sensor-adapter)"}
 
 
@@ -103,7 +104,7 @@ def verify_manifest(dist):
     """Every file of the binary set matches MANIFEST.json, and no file is missing or extra."""
     manifest = json.loads((dist / "MANIFEST.json").read_text())
     listed = manifest["files"]
-    present = {str(p.relative_to(dist)) for p in dist.rglob("*") if p.is_file()} - {"MANIFEST.json", "LICENSE", "LICENSE.md", "LICENSE-ja.md", "LICENSE-tests", "THIRD_PARTY_NOTICES.md"}
+    present = {p.relative_to(dist).as_posix() for p in dist.rglob("*") if p.is_file()} - {"MANIFEST.json", "LICENSE", "LICENSE.md", "LICENSE-ja.md", "LICENSE-tests", "THIRD_PARTY_NOTICES.md"}
     errors = [f"missing: {f}" for f in sorted(set(listed) - present)]
     errors += [f"not in MANIFEST.json: {f}" for f in sorted(present - set(listed))]
     for f in sorted(set(listed) & present):
@@ -164,9 +165,10 @@ def main():
              f"-DHAKONIWA_INSTALL_PREFIX={Path(args.hakoniwa_prefix).resolve() if args.hakoniwa_prefix else ''}"]
     if args.mujoco_root:
         version = (ROOT / "MUJOCO_VERSION.txt").read_text().strip()
-        lib = args.mujoco_library or next(str(p) for p in sorted(Path(args.mujoco_root, "lib").glob("libmujoco*"))
-                                          if version in p.name)
-        if version not in Path(lib).name:
+        lib = args.mujoco_library or (str(Path(args.mujoco_root, "lib/mujoco.lib")) if WINDOWS else next(
+            str(p) for p in sorted(Path(args.mujoco_root, "lib").glob("libmujoco*")) if version in p.name))
+        # The Windows import library has no version in its name (tools/hako.py checks the header's version).
+        if not WINDOWS and version not in Path(lib).name:
             sys.exit(f"MuJoCo library {lib} is not version {version} (MUJOCO_VERSION.txt)")
         extra += [f"-DHAKO_MUJOCO_ROOT={Path(args.mujoco_root).resolve()}", f"-DHAKO_MUJOCO_LIBRARY={lib}"]
 
@@ -175,7 +177,9 @@ def main():
     print(f"binary set {dist}: every file matches MANIFEST.json (sha256 {manifest_sha256})")
 
     build = ROOT / "build" / f"tests-{manifest['platform']}"
-    run(["cmake", "-S", ROOT / "tests", "-B", build, "-DCMAKE_BUILD_TYPE=Release", f"-DHAKO_SENSOR_PRO_DIST={dist}", *extra])
+    # Windows: Ninja (single configuration) in the MSVC x64 environment, Release like the binary set.
+    run(["cmake", "-S", ROOT / "tests", "-B", build, *(["-G", "Ninja"] if WINDOWS else []),
+         "-DCMAKE_BUILD_TYPE=Release", f"-DHAKO_SENSOR_PRO_DIST={dist}", *extra])
     run(["cmake", "--build", build, "-j8"])
     junit = build / "results.xml"
     if junit.exists():
@@ -211,20 +215,20 @@ def main():
     if not args.update_repository:
         report = build / "report"
         report.mkdir(exist_ok=True)
-        (report / "results.json").write_text(json.dumps(result, indent=2) + "\n")
-        (report / "README-status.md").write_text(render([result]) + "\n")
+        (report / "results.json").write_bytes((json.dumps(result, indent=2) + "\n").encode())
+        (report / "README-status.md").write_bytes((render([result]) + "\n").encode())
         traceability.update([result], out_dir=report)
         print(f"report: {report}")
     else:
         (ROOT / "results").mkdir(exist_ok=True)
-        (ROOT / "results" / f"{manifest['platform']}.json").write_text(json.dumps(result, indent=2) + "\n")
+        (ROOT / "results" / f"{manifest['platform']}.json").write_bytes((json.dumps(result, indent=2) + "\n").encode())
         results = [json.loads(p.read_text()) for p in sorted((ROOT / "results").glob("*.json"))]
         readme = (ROOT / "README.md").read_text()
         if BEGIN not in readme:
             sys.exit("README.md has no test-status markers")
         head, rest = readme.split(BEGIN, 1)
         tail = rest.split(END, 1)[1]
-        (ROOT / "README.md").write_text(head + render(results) + tail)
+        (ROOT / "README.md").write_bytes((head + render(results) + tail).encode())
         traceability.update(results)
     print(f"{passed} of {total} passed")
     ok = passed == total and total > 0 and ctest_exit == 0

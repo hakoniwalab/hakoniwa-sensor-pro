@@ -31,13 +31,13 @@ def main():
     results = [json.loads(p.read_text()) for p in sorted((ROOT / "results").glob("*.json"))]
     readme = (ROOT / "README.md").read_text()
     head, rest = readme.split(run_tests.BEGIN, 1)
-    (ROOT / "README.md").write_text(head + run_tests.render(results) + rest.split(run_tests.END, 1)[1])
+    (ROOT / "README.md").write_bytes((head + run_tests.render(results) + rest.split(run_tests.END, 1)[1]).encode())
     traceability.update(results)
 
     changed = [f for f in GENERATED if (ROOT / f).read_text() != before[f]]
     if args.check:
         for f in GENERATED:
-            (ROOT / f).write_text(before[f])
+            (ROOT / f).write_bytes((before[f]).encode())
         if changed:
             print("generated files differ from results/*.json: " + ", ".join(changed))
             print("run python3 tools/regenerate.py and commit")

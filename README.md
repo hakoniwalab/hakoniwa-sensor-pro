@@ -48,16 +48,57 @@ Each [release](https://github.com/hakoniwalab/hakoniwa-sensor-pro/releases) has 
 |---|---|---|---|
 | macOS, Apple silicon | `macos-arm64` | macOS 27.2 | Apple clang 21 |
 | Ubuntu, x86-64 (also under WSL2 on Windows) | `linux-x64` | Ubuntu 24.04 | GCC 13 |
+| Windows, x86-64 | `windows-x64` | Windows 11 | MSVC 19.44 (Visual Studio 2022), x64, Release |
 
-The libraries are C++17. A host also needs, for the MuJoCo parts, the MuJoCo version below, and for the image renderer (RGB and rendered depth cameras) OpenGL and GLFW 3.3 or later. Native Windows is not supported yet.
+The libraries are C++17. A host also needs, for the MuJoCo parts, the MuJoCo version below, and for the image renderer (RGB and rendered depth cameras) OpenGL and GLFW 3.3 or later.
+
+On Windows the libraries follow the Windows names: `<name>.lib` in place of `lib<name>.a`, and the plugin is `hakoniwa_mujoco_sensors_plugin.dll`. A host on Windows also needs:
+
+- the Microsoft Visual C++ runtime (`VCRUNTIME140.dll`, `VCRUNTIME140_1.dll`, `MSVCP140.dll`; Visual Studio 2022 or its redistributable);
+- `mujoco.dll` (MuJoCo's `bin/`) and, for the image renderer, `glfw3.dll`, beside the program or on `PATH` (a Windows DLL carries no library search path);
+- the same Hakoniwa core version as the plugin, when it uses PDU output or services. The Windows Hakoniwa core is a static library linked into the plugin, so no core DLL is loaded; the plugin and the host's own core meet through shared memory, which needs the same core version and build limits on both sides. `MANIFEST.json` names that core under `hakoniwa_core`: its version, source revision and build limits.
 
 Built with the MuJoCo version in [MUJOCO_VERSION.txt](MUJOCO_VERSION.txt) (the implementation's own, synchronised with the tests). The MuJoCo parts (`libhakoniwa_mujoco_sensors_mujoco.a`, `libhakoniwa_mujoco_sensors_renderer.a`, the plugin) must be used with that version; the other libraries do not use MuJoCo. Each archive's `MANIFEST.json` names the MuJoCo library it was built with.
 
-The plugin carries no library search path: a host that loads it supplies the Hakoniwa core libraries (`libassets`), MuJoCo and GLFW. What the plugin needs at load time is recorded in each archive's `MANIFEST.json` under `runtime_dependencies`, read from the binary itself: the shared libraries it names and the Hakoniwa core functions it imports (a core that has all of them is needed; for example `hako_asset_simulation_state` is missing from older cores). PDU output and services call the core only when the host passes `pdu_config_path` or `service_config_dir`; without them no core function is called, but `libassets` must still be found to load the plugin. The static libraries in `lib/` need no Hakoniwa core. A host links the libraries and registers the implementation through the interface's implementation entry (`hakoniwa-sensor-adapter`'s `sensor_adapter_implementation.hpp`). For hakoniwa-robot-runtime, see its sensor documentation.
+The plugin carries no library search path: a host that loads it supplies the Hakoniwa core libraries (`libassets`), MuJoCo and GLFW. What the plugin needs at load time is recorded in each archive's `MANIFEST.json` under `runtime_dependencies`, read from the binary itself: the shared libraries it names and the Hakoniwa core functions it imports (a core that has all of them is needed; for example `hako_asset_simulation_state` is missing from older cores). PDU output and services call the core only when the host passes `pdu_config_path` or `service_config_dir`; without them no core function is called, but `libassets` must still be found to load the plugin. The static libraries in `lib/` need no Hakoniwa core.
+
+### Linking
+
+A host links the static libraries and registers the implementation through the interface's implementation entry (`hakoniwa-sensor-adapter`'s `sensor_adapter_implementation.hpp`, `HAKO_SENSOR_ADAPTER_IMPLEMENTATION_ENTRY(hakoniwa)`). The entry is in `libhakoniwa_mujoco_sensors_adapters.a` and refers to the IMU, magnetometer, barometer and GNSS parts, so these three libraries always go together, in this order:
+
+| Library | Needed |
+|---|---|
+| `libhakoniwa_mujoco_sensors_adapters.a` | always (the implementation entry) |
+| `libhakoniwa_imu_gnss_sensor_adapters.a` | always |
+| `libhakoniwa_imu_gnss_sensor_models.a` | always |
+| `libhakoniwa_mujoco_sensors_mujoco.a` | for the fast ray caster (below); needs MuJoCo |
+| `libhakoniwa_mujoco_sensors_renderer.a` | for rendered depth and RGB cameras; needs MuJoCo, OpenGL and GLFW |
+
+The force-torque vibration model is registered through the host model entry, `HAKO_SENSOR_HOST_MODEL_ENTRY(hakoniwa)`, in the same libraries. Hosts that build from configuration take the list as is, for example `HAKO_URBAN_SENSOR_LIBRARIES` in hakoniwa-urban-mobility or `HAKO_ROBOT_ARM_SENSOR_LIBRARIES` in hakoniwa-robot-arm; for hakoniwa-robot-runtime, see its sensor documentation.
+
+### Why `include/` has headers
+
+A host does not need them. It uses the public interface, hakoniwa-sensor-adapter, and selects this implementation by its name, `hakoniwa`, as above.
+
+The headers are there for the tests. The public tests check the binaries not only through the interface but also part by part: the error models and the delay line, the IMU, magnetometer, barometer and GNSS adapters created directly, and the ray caster's bounding volume hierarchy and thread pool. Those tests need the declarations of these parts to build against the released binaries, so that anyone can run the same tests on the binaries they received.
+
+The contract a host can rely on is the interface. A host that calls these headers directly follows their changes, which each release lists under "Changes that need attention" (in 1.0.0, the namespace of the IMU, magnetometer, barometer and GNSS factory functions).
+
+### Fast ray casting
+
+LiDAR, rangefinders and ray-cast depth cameras cast their rays through the host's ray caster. `libhakoniwa_mujoco_sensors_mujoco.a` has a faster one for MuJoCo worlds, offered through the interface's ray caster provider ([ray-caster-provider.md](https://github.com/hakoniwalab/hakoniwa-sensor-adapter/blob/main/docs/spec/ray-caster-provider.md), `RCP-*`, provider version 2): entry `HAKO_RAY_CASTER_PROVIDER_ENTRY(hakoniwa)`. It walks a bounding volume hierarchy of the world shared by all the sensors of the world and casts on several threads; the hits are those of MuJoCo's own `mj_ray` (hit or miss, the geom, the normal; distances within 1e-13 m). The number of threads is set per world (`RayCastWorldSetup::threads`, 0 = the host's CPU count; hakoniwa-robot-runtime: `sensors.ray_cast.threads`), and the environment variable `HAKO_RAY_CAST_THREADS` takes precedence. Threads change only the speed, never the values.
+
+| | macOS arm64 | Linux x64 | Windows x64 |
+|---|---|---|---|
+| Fast ray casting (hierarchy, threads) | yes | yes | yes |
+| Fast path for meshes and height fields | yes | yes | yes |
+| SIMD | yes (NEON) | not yet | not yet |
+
+Measured on a MacBook Pro (M2 Pro, 12 cores, on AC power), in the Tokyo Metropolitan Government Building district world (128 × 1,800 rays, 36 columns at a time, 50 times): 81.1 ms on 1 thread, 12.3 ms on 12 threads.
 
 ## License
 
-- **The binaries** (release archives) **and the headers in `include/`**: free for personal use, academic research and education, non-commercial research and development, non-profit activities and, under conditions, demonstrations at exhibitions; commercial use needs a commercial license (tmori@hakoniwa-lab.net). See [LICENSE.md](LICENSE.md) (English) and [LICENSE-ja.md](LICENSE-ja.md) (Japanese, which prevails).
+- **The binaries** (release archives) **and the headers in `include/`**: free for personal use, academic research and education, non-commercial research and development, non-profit activities and, under conditions, demonstrations at exhibitions; for commercial use, or for use of the source code (including by research institutions), contact tmori@hakoniwa-lab.net. See [LICENSE.md](LICENSE.md) (English) and [LICENSE-ja.md](LICENSE-ja.md) (Japanese, which prevails).
 - **The test sources, tools and documents** in this repository: MIT, see [LICENSE-tests](LICENSE-tests).
 - **Third-party components** in the binaries: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
@@ -79,7 +120,7 @@ The IMU, magnetometer, barometer and GNSS tests use the model classes directly, 
 How to run them: [docs/running-tests.md](docs/running-tests.md). In short, with the release archive extracted beside this repository:
 
 ```bash
-python3 tools/run-tests.py --dist ../hakoniwa-sensor-pro-0.2.0-macos-arm64 --mujoco-root ../mujoco-$(cat MUJOCO_VERSION.txt)
+python3 tools/run-tests.py --dist ../hakoniwa-sensor-pro-1.0.0-macos-arm64 --mujoco-root ../mujoco-$(cat MUJOCO_VERSION.txt)
 ```
 
 ### Test status
@@ -90,10 +131,10 @@ The result of the last run on each platform, by sensor and stage (written by `to
 
 ### linux-x64
 
-- Run: 2026-11-20 23:31 UTC — 275 of 275 tests passed
-- Binary set built 2026-11-20T23:17:35Z from implementation `cd417069`, IMU and GNSS models `2732fc53`, interface (hakoniwa-sensor-adapter) `a68186d7`
+- Run: 2026-12-12 10:36 UTC — 317 of 317 tests passed
+- Binary set built 2026-12-12T10:35:28Z from implementation `fbc849c5`, interface (hakoniwa-sensor-adapter) `be1940d6`
 - Toolchain: c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
-- Binary set: MANIFEST.json sha256 `99454654cf96b727074359bc3bb18c2ed0ed6318b81ba9ef4c9ebf598fdd5cb0` (every file checked against it before the run)
+- Binary set: MANIFEST.json sha256 `4a6b6f8317bea9ad256db04b8aad3eac3e98659f458d2e606112f9bdc6ab0534` (every file checked against it before the run)
 
 | Sensor | Sensor model | On a MuJoCo model | External plugin |
 |---|---|---|---|
@@ -103,20 +144,20 @@ The result of the last run on each platform, by sensor and stage (written by `to
 | Magnetometer | 7 / 7 | — | — |
 | Barometer | 17 / 17 | — | — |
 | GNSS | 16 / 16 | — | — |
-| 2D/3D LiDAR | 12 / 12 | 2 / 2 | — |
+| 2D/3D LiDAR | 16 / 16 | 2 / 2 | — |
 | Rangefinder | 8 / 8 | 2 / 2 | — |
 | Depth camera | 9 / 9 | 4 / 4 | — |
 | RGB camera | 10 / 10 | 1 / 1 | — |
-| Common | 39 / 39 | 16 / 16 | 6 / 6 |
+| Common | 77 / 77 | 16 / 16 | 6 / 6 |
 
 Passed / run. Common: the implementation descriptor, the MuJoCo ray caster and image renderer, and mounting.
 
 ### macos-arm64
 
-- Run: 2026-11-20 23:12 UTC — 275 of 275 tests passed
-- Binary set built 2026-11-20T23:12:08Z from implementation `cd417069`, IMU and GNSS models `2732fc53`, interface (hakoniwa-sensor-adapter) `a68186d7`
+- Run: 2026-12-12 10:31 UTC — 317 of 317 tests passed
+- Binary set built 2026-12-12T10:31:23Z from implementation `fbc849c5`, interface (hakoniwa-sensor-adapter) `be1940d6`
 - Toolchain: Apple clang version 21.0.0 (clang-2100.4.1.1)
-- Binary set: MANIFEST.json sha256 `a91aa42c0e97ee94e25bf4099ebec46e46e1c1abe858db9230e4a73c1818315e` (every file checked against it before the run)
+- Binary set: MANIFEST.json sha256 `2ecc1891616b7ea7e8c24ca036547b8d81ef57956c9b6879a0df10c7d31066e4` (every file checked against it before the run)
 
 | Sensor | Sensor model | On a MuJoCo model | External plugin |
 |---|---|---|---|
@@ -126,11 +167,34 @@ Passed / run. Common: the implementation descriptor, the MuJoCo ray caster and i
 | Magnetometer | 7 / 7 | — | — |
 | Barometer | 17 / 17 | — | — |
 | GNSS | 16 / 16 | — | — |
-| 2D/3D LiDAR | 12 / 12 | 2 / 2 | — |
+| 2D/3D LiDAR | 16 / 16 | 2 / 2 | — |
 | Rangefinder | 8 / 8 | 2 / 2 | — |
 | Depth camera | 9 / 9 | 4 / 4 | — |
 | RGB camera | 10 / 10 | 1 / 1 | — |
-| Common | 39 / 39 | 16 / 16 | 6 / 6 |
+| Common | 77 / 77 | 16 / 16 | 6 / 6 |
+
+Passed / run. Common: the implementation descriptor, the MuJoCo ray caster and image renderer, and mounting.
+
+### windows-x64
+
+- Run: 2026-12-12 10:40 UTC — 317 of 317 tests passed
+- Binary set built 2026-12-12T10:38:46Z from implementation `fbc849c5`, interface (hakoniwa-sensor-adapter) `be1940d6`
+- Toolchain: Microsoft(R) C/C++ Optimizing Compiler Version 19.44.35217 for x64
+- Binary set: MANIFEST.json sha256 `9d1feaf91823823ead1aab08e7be004aae7aec7664eabc6fb62a6fc3723c683d` (every file checked against it before the run)
+
+| Sensor | Sensor model | On a MuJoCo model | External plugin |
+|---|---|---|---|
+| Joint | 18 / 18 | 2 / 2 | — |
+| Force-torque | 70 / 70 | 5 / 5 | — |
+| IMU | 34 / 34 | — | — |
+| Magnetometer | 7 / 7 | — | — |
+| Barometer | 17 / 17 | — | — |
+| GNSS | 16 / 16 | — | — |
+| 2D/3D LiDAR | 16 / 16 | 2 / 2 | — |
+| Rangefinder | 8 / 8 | 2 / 2 | — |
+| Depth camera | 9 / 9 | 4 / 4 | — |
+| RGB camera | 10 / 10 | 1 / 1 | — |
+| Common | 77 / 77 | 16 / 16 | 6 / 6 |
 
 Passed / run. Common: the implementation descriptor, the MuJoCo ray caster and image renderer, and mounting.
 
@@ -158,6 +222,7 @@ Every requirement of the specification, how it is checked, and the result on eac
 | [Magnetometer](docs/traceability.md#magnetometer) | 44 | 23 | 23 | host requirement 20, code review 1 |
 | [Barometer](docs/traceability.md#barometer) | 41 | 28 | 28 | host requirement 13 |
 | [GPS](docs/traceability.md#gps) | 42 | 29 | 29 | host requirement 13 |
+| [Ray caster provider](docs/traceability.md#ray-caster-provider) | 18 | 16 | 16 | host requirement 2 |
 
 Passed: tested requirements whose tests all passed on every platform. The reason for each requirement not tested here is in [docs/traceability.md](docs/traceability.md).
 

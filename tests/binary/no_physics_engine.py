@@ -4,7 +4,7 @@
 [RIS-COM-030] [FTS-ADP-010] [JNT-ADP-010]
 
 Checks the released binary set, not the sources:
-1. The sensor-model libraries reference no MuJoCo, OpenGL or GLFW symbol (`nm -u`).
+1. The sensor-model libraries reference no MuJoCo, OpenGL or GLFW symbol (`nm -u`; Windows `dumpbin /symbols`).
 2. The public headers of the sensor models include no MuJoCo, OpenGL or GLFW header.
 The MuJoCo parts (ray caster, image renderer) and the plugin are separate libraries and are
 not checked here: they are the host side that gives the models the world.
@@ -16,9 +16,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-MODEL_LIBRARIES = ["libhakoniwa_mujoco_sensors_adapters.a",
-                   "libhakoniwa_imu_gnss_sensor_adapters.a",
-                   "libhakoniwa_imu_gnss_sensor_models.a"]
+WINDOWS = sys.platform == "win32"
+MODEL_LIBRARIES = [f"{name}.lib" if WINDOWS else f"lib{name}.a"
+                   for name in ("hakoniwa_mujoco_sensors_adapters", "hakoniwa_imu_gnss_sensor_adapters",
+                                "hakoniwa_imu_gnss_sensor_models")]
 MODEL_HEADERS = ["rangefinder_sensor_adapter.hpp", "lidar_sensor_adapter.hpp",
                  "depth_camera_sensor_adapter.hpp", "rgb_camera_sensor_adapter.hpp",
                  "force_torque_sensor_adapter.hpp", "joint_sensor_adapter.hpp"]
@@ -27,14 +28,22 @@ SYMBOL = re.compile(r"^_?(mj[a-z]*_\w+|gl[A-Z]\w*|glfw\w*)$")
 HEADER = re.compile(r'#\s*include\s*[<"](mujoco/|GL/|OpenGL/|GLFW/)')
 
 
+def undefined_symbols(library):
+    if WINDOWS:
+        # dumpbin /symbols: "... UNDEF  notype ()    External     | name"
+        out = subprocess.run(["dumpbin", "/nologo", "/symbols", str(library)], check=True,
+                             capture_output=True, text=True).stdout
+        return [line.split("|", 1)[1].split()[0] for line in out.splitlines()
+                if " UNDEF " in line and "External" in line and "|" in line]
+    out = subprocess.run(["nm", "-u", str(library)], check=True, capture_output=True, text=True).stdout
+    return [line.split()[-1] for line in out.splitlines() if line.split()]
+
+
 def main():
     dist = Path(sys.argv[1])
     failures = 0
     for name in MODEL_LIBRARIES:
-        out = subprocess.run(["nm", "-u", str(dist / "lib" / name)], check=True,
-                             capture_output=True, text=True).stdout
-        found = sorted({s for s in (line.split()[-1] for line in out.splitlines() if line.split())
-                        if SYMBOL.match(s)})
+        found = sorted({s for s in undefined_symbols(dist / "lib" / name) if SYMBOL.match(s)})
         print(f"{name}: {len(found)} physics-engine or renderer symbols")
         for s in found:
             print(f"  FAIL: {s}")
