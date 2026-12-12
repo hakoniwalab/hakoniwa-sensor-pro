@@ -116,10 +116,10 @@ The result of the last run on each platform, by sensor and stage (written by `to
 
 ### linux-x64
 
-- Run: 2026-11-20 23:31 UTC — 275 of 275 tests passed
-- Binary set built 2026-11-20T23:17:35Z from implementation `cd417069`, drone-pro `2732fc53`, interface (hakoniwa-sensor-adapter) `a68186d7`
+- Run: 2026-12-12 09:14 UTC — 317 of 317 tests passed
+- Binary set built 2026-12-12T09:14:46Z from implementation `1f70860f`, interface (hakoniwa-sensor-adapter) `be1940d6`
 - Toolchain: c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
-- Binary set: MANIFEST.json sha256 `99454654cf96b727074359bc3bb18c2ed0ed6318b81ba9ef4c9ebf598fdd5cb0` (every file checked against it before the run)
+- Binary set: MANIFEST.json sha256 `b815395aff04216d7e81e3e37a62de6d0d0c0288278cc991b83b6e909ad88145` (every file checked against it before the run)
 
 | Sensor | Sensor model | On a MuJoCo model | External plugin |
 |---|---|---|---|
@@ -129,11 +129,11 @@ The result of the last run on each platform, by sensor and stage (written by `to
 | Magnetometer | 7 / 7 | — | — |
 | Barometer | 17 / 17 | — | — |
 | GNSS | 16 / 16 | — | — |
-| 2D/3D LiDAR | 12 / 12 | 2 / 2 | — |
+| 2D/3D LiDAR | 16 / 16 | 2 / 2 | — |
 | Rangefinder | 8 / 8 | 2 / 2 | — |
 | Depth camera | 9 / 9 | 4 / 4 | — |
 | RGB camera | 10 / 10 | 1 / 1 | — |
-| Common | 39 / 39 | 16 / 16 | 6 / 6 |
+| Common | 77 / 77 | 16 / 16 | 6 / 6 |
 
 Passed / run. Common: the implementation descriptor, the MuJoCo ray caster and image renderer, and mounting.
 
@@ -184,7 +184,7 @@ Every requirement of the specification, how it is checked, and the result on eac
 | [Magnetometer](docs/traceability.md#magnetometer) | 44 | 23 | 23 | host requirement 20, code review 1 |
 | [Barometer](docs/traceability.md#barometer) | 41 | 28 | 28 | host requirement 13 |
 | [GPS](docs/traceability.md#gps) | 42 | 29 | 29 | host requirement 13 |
-| [Ray caster provider](docs/traceability.md#ray-caster-provider) | 18 | 16 | 0 | host requirement 2 |
+| [Ray caster provider](docs/traceability.md#ray-caster-provider) | 18 | 16 | 16 | host requirement 2 |
 
 Passed: tested requirements whose tests all passed on every platform. The reason for each requirement not tested here is in [docs/traceability.md](docs/traceability.md).
 
