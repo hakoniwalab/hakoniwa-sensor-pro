@@ -76,6 +76,14 @@ A host links the static libraries and registers the implementation through the i
 
 The force-torque vibration model is registered through the host model entry, `HAKO_SENSOR_HOST_MODEL_ENTRY(hakoniwa)`, in the same libraries. Hosts that build from configuration take the list as is, for example `HAKO_URBAN_SENSOR_LIBRARIES` in hakoniwa-urban-mobility or `HAKO_ROBOT_ARM_SENSOR_LIBRARIES` in hakoniwa-robot-arm; for hakoniwa-robot-runtime, see its sensor documentation.
 
+### Why `include/` has headers
+
+A host does not need them. It uses the public interface, hakoniwa-sensor-adapter, and selects this implementation by its name, `hakoniwa`, as above.
+
+The headers are there for the tests. The public tests check the binaries not only through the interface but also part by part: the error models and the delay line, the IMU, magnetometer, barometer and GNSS adapters created directly, and the ray caster's bounding volume hierarchy and thread pool. Those tests need the declarations of these parts to build against the released binaries, so that anyone can run the same tests on the binaries they received.
+
+The contract a host can rely on is the interface. A host that calls these headers directly follows their changes, which each release lists under "Changes that need attention" (in 1.0.0, the namespace of the IMU, magnetometer, barometer and GNSS factory functions).
+
 ### Fast ray casting
 
 LiDAR, rangefinders and ray-cast depth cameras cast their rays through the host's ray caster. `libhakoniwa_mujoco_sensors_mujoco.a` has a faster one for MuJoCo worlds, offered through the interface's ray caster provider ([ray-caster-provider.md](https://github.com/hakoniwalab/hakoniwa-sensor-adapter/blob/main/docs/spec/ray-caster-provider.md), `RCP-*`, provider version 2): entry `HAKO_RAY_CASTER_PROVIDER_ENTRY(hakoniwa)`. It walks a bounding volume hierarchy of the world shared by all the sensors of the world and casts on several threads; the hits are those of MuJoCo's own `mj_ray` (hit or miss, the geom, the normal; distances within 1e-13 m). The number of threads is set per world (`RayCastWorldSetup::threads`, 0 = the host's CPU count; hakoniwa-robot-runtime: `sensors.ray_cast.threads`), and the environment variable `HAKO_RAY_CAST_THREADS` takes precedence. Threads change only the speed, never the values.
