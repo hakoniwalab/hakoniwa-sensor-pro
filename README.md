@@ -167,6 +167,29 @@ Passed / run. Common: the implementation descriptor, the MuJoCo ray caster and i
 
 Passed / run. Common: the implementation descriptor, the MuJoCo ray caster and image renderer, and mounting.
 
+### windows-x64
+
+- Run: 2026-12-12 10:40 UTC — 317 of 317 tests passed
+- Binary set built 2026-12-12T10:38:46Z from implementation `fbc849c5`, interface (hakoniwa-sensor-adapter) `be1940d6`
+- Toolchain: Microsoft(R) C/C++ Optimizing Compiler Version 19.44.35217 for x64
+- Binary set: MANIFEST.json sha256 `9d1feaf91823823ead1aab08e7be004aae7aec7664eabc6fb62a6fc3723c683d` (every file checked against it before the run)
+
+| Sensor | Sensor model | On a MuJoCo model | External plugin |
+|---|---|---|---|
+| Joint | 18 / 18 | 2 / 2 | — |
+| Force-torque | 70 / 70 | 5 / 5 | — |
+| IMU | 34 / 34 | — | — |
+| Magnetometer | 7 / 7 | — | — |
+| Barometer | 17 / 17 | — | — |
+| GNSS | 16 / 16 | — | — |
+| 2D/3D LiDAR | 16 / 16 | 2 / 2 | — |
+| Rangefinder | 8 / 8 | 2 / 2 | — |
+| Depth camera | 9 / 9 | 4 / 4 | — |
+| RGB camera | 10 / 10 | 1 / 1 | — |
+| Common | 77 / 77 | 16 / 16 | 6 / 6 |
+
+Passed / run. Common: the implementation descriptor, the MuJoCo ray caster and image renderer, and mounting.
+
 <!-- test-status:end -->
 
 ### Requirement traceability
