@@ -2,7 +2,6 @@
 **SPDX-License-Identifier: LicenseRef-hakoniwalab-NC**
 Copyright (c) 2026 Hakoniwa Lab (https://hakoniwa-lab.net) / Takashi Mori
 
-This license follows the binary distribution license of hakoniwa-drone-core.
 日本語版: [LICENSE-ja.md](LICENSE-ja.md)
 
 ## Scope of This License
