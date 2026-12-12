@@ -23,11 +23,11 @@ std::vector<std::string> read_lines(const std::string& path)
     return lines;
 }
 
-#if defined(_WIN32)
-// The Windows C runtime's sin, cos, atan2, ... may differ from glibc's and macOS's in the
-// last bits, so on Windows the numbers ("%a" fields) agree within this relative tolerance
-// (measured: at most 3e-14 in absolute terms); every other field still matches exactly.
-constexpr double kWindowsTolerance = 1e-12;
+// The baseline was recorded on macOS. The C runtimes' sin, cos, atan2, ... differ in the last
+// bits between platforms (Windows: up to 3e-14 in absolute terms; glibc: 1 ulp in a GPS field),
+// so the numbers ("%a" fields) agree within this relative tolerance on every platform; every
+// other field still matches exactly.
+constexpr double kTolerance = 1e-12;
 
 std::vector<std::string> split(const std::string& line)
 {
@@ -54,13 +54,12 @@ bool is_hex_float(const std::string& field)
         }
         const double x = std::strtod(a[i].c_str(), nullptr);
         const double y = std::strtod(e[i].c_str(), nullptr);
-        if (std::fabs(x - y) > kWindowsTolerance * std::max(1.0, std::fabs(y))) {
+        if (std::fabs(x - y) > kTolerance * std::max(1.0, std::fabs(y))) {
             return ::testing::AssertionFailure() << "field " << i << ": " << actual << " vs " << expected;
         }
     }
     return ::testing::AssertionSuccess();
 }
-#endif
 }  // namespace
 
 TEST(ImuGnssBaseline, SameAsRecorded)
@@ -79,11 +78,7 @@ TEST(ImuGnssBaseline, SameAsRecorded)
             const auto expected = read_lines(data + "/" + bl::file_name(c, motion));
             ASSERT_EQ(actual.size(), expected.size());
             for (std::size_t i = 0; i < actual.size(); ++i) {
-#if defined(_WIN32)
                 ASSERT_TRUE(same_within_tolerance(actual[i], expected[i])) << "sample " << i;
-#else
-                ASSERT_EQ(actual[i], expected[i]) << "sample " << i;
-#endif
             }
         }
     }
