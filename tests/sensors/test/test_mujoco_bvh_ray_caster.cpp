@@ -792,6 +792,23 @@ constexpr double kMountOrigin[3] = {};
 constexpr double kMountRotation[4] = {1, 0, 0, 0};
 using BvhAccess = ms::MujocoBvhRayCasterTestAccess;
 
+// The builds whose mesh and height-field walks are checked against MuJoCo bit by bit
+// (mujoco_ray_arithmetic.hpp). The others use MuJoCo's own ray tests.
+bool fast_walks_expected()
+{
+#if defined(mjUSESINGLE)
+    return false;
+#elif defined(__APPLE__) && defined(__aarch64__)
+    return mj_version() == 3016000 || mj_version() == 4002000;
+#elif defined(__APPLE__) && defined(__x86_64__)
+    return mj_version() == 4002000;
+#elif defined(__x86_64__) || defined(_M_X64)
+    return mj_version() == 3016000;
+#else
+    return false;
+#endif
+}
+
 bool same_bits(mjtNum a, mjtNum b)
 {
     return std::memcmp(&a, &b, sizeof(a)) == 0;
@@ -826,9 +843,7 @@ TEST(MujocoBvhRayCaster, T_MJR_B1_130_MeshEdgesAndVerticesMatchMjRayMeshBits)
     ASSERT_TRUE(caster.initialize(w.model, w.data, w.body("vehicle"), kMountOrigin, kMountRotation, error)) << error;
     const int geom = w.geom("first");
     const int mesh = w.model->geom_dataid[geom];
-#if !defined(mjUSESINGLE) && ((defined(__APPLE__) && defined(__aarch64__)) || defined(__x86_64__) || defined(_M_X64))
-    if (mj_version() == 3016000) ASSERT_GE(BvhAccess::mesh_roots(caster)[mesh], 0);
-#endif
+    if (fast_walks_expected()) ASSERT_GE(BvhAccess::mesh_roots(caster)[mesh], 0);
     const int vert = w.model->mesh_vertadr[mesh];
     mjtNum* mat = w.data->geom_xmat + 9 * geom;
     mju_zero(mat, 9);
@@ -972,9 +987,7 @@ TEST(MujocoBvhRayCaster, T_MJR_B1_160_HeightFieldFacesAndGridEdgesMatchMjRayHfie
     ms::MujocoBvhRayCaster caster;
     std::string error;
     ASSERT_TRUE(caster.initialize(w.model, w.data, w.body("vehicle"), kMountOrigin, kMountRotation, error)) << error;
-#if !defined(mjUSESINGLE) && ((defined(__APPLE__) && defined(__aarch64__)) || defined(__x86_64__) || defined(_M_X64))
-    if (mj_version() == 3016000) ASSERT_FALSE(BvhAccess::height_fields(caster).front().blocks.empty());
-#endif
+    if (fast_walks_expected()) ASSERT_FALSE(BvhAccess::height_fields(caster).front().blocks.empty());
     struct Case { const char* name; mjtNum p[3]; mjtNum v[3]; bool hit; };
     const Case cases[] = {
         {"above", {0.2, -0.4, 4}, {0, 0, -1}, true},

@@ -79,8 +79,8 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           MJ=$(cat hakoniwa-sensor-pro/MUJOCO_VERSION.txt)
-          curl -sSL -O https://github.com/google-deepmind/mujoco/releases/download/$MJ/mujoco-$MJ-macos-universal2.dmg
-          hdiutil attach mujoco-$MJ-macos-universal2.dmg -mountpoint /Volumes/MuJoCo
+          curl -sSL -O https://github.com/google-deepmind/mujoco/releases/download/$MJ/mujoco-$MJ-macos-arm64.dmg
+          hdiutil attach mujoco-$MJ-macos-arm64.dmg -mountpoint /Volumes/MuJoCo
           mkdir -p mujoco-$MJ/include/mujoco mujoco-$MJ/lib
           cp -Rp /Volumes/MuJoCo/MuJoCo.app/Contents/Frameworks/MuJoCo.framework mujoco-$MJ/
           hdiutil detach /Volumes/MuJoCo
