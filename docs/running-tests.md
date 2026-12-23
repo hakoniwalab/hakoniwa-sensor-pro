@@ -60,7 +60,7 @@ Download the release archive and its checksum, check it, and extract it:
 
 ```bash
 cd ~/hakoniwa-sensor-check
-VERSION=1.0.0
+VERSION=1.1.0
 NAME=hakoniwa-sensor-pro-$VERSION-macos-arm64
 curl -L -O https://github.com/hakoniwalab/hakoniwa-sensor-pro/releases/download/v$VERSION/$NAME.zip
 curl -L -O https://github.com/hakoniwalab/hakoniwa-sensor-pro/releases/download/v$VERSION/$NAME.zip.sha256
@@ -72,7 +72,7 @@ On Ubuntu 24.04 (also WSL2):
 
 ```bash
 cd ~/hakoniwa-sensor-check
-VERSION=1.0.0
+VERSION=1.1.0
 NAME=hakoniwa-sensor-pro-$VERSION-linux-x64
 curl -L -O https://github.com/hakoniwalab/hakoniwa-sensor-pro/releases/download/v$VERSION/$NAME.zip
 curl -L -O https://github.com/hakoniwalab/hakoniwa-sensor-pro/releases/download/v$VERSION/$NAME.zip.sha256
@@ -84,7 +84,7 @@ On Windows:
 
 ```powershell
 Set-Location $HOME\hakoniwa-sensor-check
-$VERSION = "1.0.0"
+$VERSION = "1.1.0"
 $NAME = "hakoniwa-sensor-pro-$VERSION-windows-x64"
 curl.exe -L -O https://github.com/hakoniwalab/hakoniwa-sensor-pro/releases/download/v$VERSION/$NAME.zip
 curl.exe -L -O https://github.com/hakoniwalab/hakoniwa-sensor-pro/releases/download/v$VERSION/$NAME.zip.sha256
@@ -102,8 +102,8 @@ The tests on a MuJoCo model need the MuJoCo version the binaries were built with
 ```bash
 cd ~/hakoniwa-sensor-check
 MJ=$(cat hakoniwa-sensor-pro/MUJOCO_VERSION.txt)
-curl -L -O https://github.com/google-deepmind/mujoco/releases/download/$MJ/mujoco-$MJ-macos-universal2.dmg
-hdiutil attach mujoco-$MJ-macos-universal2.dmg -mountpoint /Volumes/MuJoCo
+curl -L -O https://github.com/google-deepmind/mujoco/releases/download/$MJ/mujoco-$MJ-macos-arm64.dmg
+hdiutil attach mujoco-$MJ-macos-arm64.dmg -mountpoint /Volumes/MuJoCo
 mkdir -p mujoco-$MJ/include/mujoco mujoco-$MJ/lib
 cp -Rp /Volumes/MuJoCo/MuJoCo.app/Contents/Frameworks/MuJoCo.framework mujoco-$MJ/
 hdiutil detach /Volumes/MuJoCo
@@ -152,7 +152,7 @@ python tools\run-tests.py --dist ..\$NAME --mujoco-root ..\mujoco-$MJ
 It first checks every file of the binary set against its `MANIFEST.json` (SHA-256) and stops if one differs, is missing or is extra:
 
 ```text
-binary set ../hakoniwa-sensor-pro-1.0.0-macos-arm64: every file matches MANIFEST.json (sha256 ...)
+binary set ../hakoniwa-sensor-pro-1.1.0-macos-arm64: every file matches MANIFEST.json (sha256 ...)
 ```
 
 Then it builds the tests in `build/tests-<platform>/` (`macos-arm64`, `linux-x64` or `windows-x64`) against the binaries and the interface only, runs them one at a time, and ends with a line `N of N passed`, N being the number of tests (the README's "Test status" gives the number for the released binary set).

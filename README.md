@@ -86,7 +86,7 @@ The contract a host can rely on is the interface. A host that calls these header
 
 ### Fast ray casting
 
-LiDAR, rangefinders and ray-cast depth cameras cast their rays through the host's ray caster. `libhakoniwa_mujoco_sensors_mujoco.a` has a faster one for MuJoCo worlds, offered through the interface's ray caster provider ([ray-caster-provider.md](https://github.com/hakoniwalab/hakoniwa-sensor-adapter/blob/main/docs/spec/ray-caster-provider.md), `RCP-*`, provider version 2): entry `HAKO_RAY_CASTER_PROVIDER_ENTRY(hakoniwa)`. It walks a bounding volume hierarchy of the world shared by all the sensors of the world and casts on several threads; the hits are those of MuJoCo's own `mj_ray` (hit or miss, the geom, the normal; distances within 1e-13 m). The number of threads is set per world (`RayCastWorldSetup::threads`, 0 = the host's CPU count; hakoniwa-robot-runtime: `sensors.ray_cast.threads`), and the environment variable `HAKO_RAY_CAST_THREADS` takes precedence. Threads change only the speed, never the values.
+LiDAR, rangefinders and ray-cast depth cameras cast their rays through the host's ray caster. `libhakoniwa_mujoco_sensors_mujoco.a` has a faster one for MuJoCo worlds, offered through the interface's ray caster provider ([ray-caster-provider.md](https://github.com/hakoniwalab/hakoniwa-sensor-adapter/blob/main/docs/spec/ray-caster-provider.md), `RCP-*`, provider version 2): entry `HAKO_RAY_CASTER_PROVIDER_ENTRY(hakoniwa)`. It walks a bounding volume hierarchy of the world shared by all the sensors of the world and casts on several threads; the hits are those of MuJoCo's own `mj_ray` (hit or miss, the geom, the normal; distances within 1e-12 m). The number of threads is set per world (`RayCastWorldSetup::threads`, 0 = the host's CPU count; hakoniwa-robot-runtime: `sensors.ray_cast.threads`), and the environment variable `HAKO_RAY_CAST_THREADS` takes precedence. Threads change only the speed, never the values.
 
 | | macOS arm64 | Linux x64 | Windows x64 |
 |---|---|---|---|
@@ -94,7 +94,7 @@ LiDAR, rangefinders and ray-cast depth cameras cast their rays through the host'
 | Fast path for meshes and height fields | yes | yes | yes |
 | SIMD | yes (NEON) | not yet | not yet |
 
-Measured on a MacBook Pro (M2 Pro, 12 cores, on AC power), in the Tokyo Metropolitan Government Building district world (128 × 1,800 rays, 36 columns at a time, 50 times): 81.1 ms on 1 thread, 12.3 ms on 12 threads.
+Measured on a MacBook Pro (M2 Pro, 12 cores, on AC power), in the Tokyo Metropolitan Government Building district world (128 × 1,800 rays, 36 columns at a time, 50 times), with release 1.0.0 and MuJoCo 3.16.0: 81.1 ms on 1 thread, 12.3 ms on 12 threads.
 
 ## License
 
@@ -120,7 +120,7 @@ The IMU, magnetometer, barometer and GNSS tests use the model classes directly, 
 How to run them: [docs/running-tests.md](docs/running-tests.md). In short, with the release archive extracted beside this repository:
 
 ```bash
-python3 tools/run-tests.py --dist ../hakoniwa-sensor-pro-1.0.0-macos-arm64 --mujoco-root ../mujoco-$(cat MUJOCO_VERSION.txt)
+python3 tools/run-tests.py --dist ../hakoniwa-sensor-pro-1.1.0-macos-arm64 --mujoco-root ../mujoco-$(cat MUJOCO_VERSION.txt)
 ```
 
 ### Test status
@@ -131,10 +131,10 @@ The result of the last run on each platform, by sensor and stage (written by `to
 
 ### linux-x64
 
-- Run: 2026-12-12 10:36 UTC — 317 of 317 tests passed
-- Binary set built 2026-12-12T10:35:28Z from implementation `fbc849c5`, interface (hakoniwa-sensor-adapter) `be1940d6`
-- Toolchain: c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
-- Binary set: MANIFEST.json sha256 `4a6b6f8317bea9ad256db04b8aad3eac3e98659f458d2e606112f9bdc6ab0534` (every file checked against it before the run)
+- Run: 2026-12-23 06:53 UTC — 317 of 317 tests passed
+- Binary set built 2026-12-23T06:52:44Z from implementation `947611f9`, interface (hakoniwa-sensor-adapter) `be1940d6`
+- Toolchain: c++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+- Binary set: MANIFEST.json sha256 `e6496feb0534e4995748c4a61044a802b315630234a3ad30ed17585b8b8ef8f3` (every file checked against it before the run)
 
 | Sensor | Sensor model | On a MuJoCo model | External plugin |
 |---|---|---|---|
@@ -154,10 +154,10 @@ Passed / run. Common: the implementation descriptor, the MuJoCo ray caster and i
 
 ### macos-arm64
 
-- Run: 2026-12-12 10:31 UTC — 317 of 317 tests passed
-- Binary set built 2026-12-12T10:31:23Z from implementation `fbc849c5`, interface (hakoniwa-sensor-adapter) `be1940d6`
+- Run: 2026-12-23 06:48 UTC — 317 of 317 tests passed
+- Binary set built 2026-12-23T06:47:59Z from implementation `947611f9`, interface (hakoniwa-sensor-adapter) `be1940d6`
 - Toolchain: Apple clang version 21.0.0 (clang-2100.4.1.1)
-- Binary set: MANIFEST.json sha256 `2ecc1891616b7ea7e8c24ca036547b8d81ef57956c9b6879a0df10c7d31066e4` (every file checked against it before the run)
+- Binary set: MANIFEST.json sha256 `f1353fccb1ee0fe863fa6ef2f5b66e2bf8e12aeef213f13f016547a65a750cb0` (every file checked against it before the run)
 
 | Sensor | Sensor model | On a MuJoCo model | External plugin |
 |---|---|---|---|
@@ -177,10 +177,10 @@ Passed / run. Common: the implementation descriptor, the MuJoCo ray caster and i
 
 ### windows-x64
 
-- Run: 2026-12-12 10:40 UTC — 317 of 317 tests passed
-- Binary set built 2026-12-12T10:38:46Z from implementation `fbc849c5`, interface (hakoniwa-sensor-adapter) `be1940d6`
+- Run: 2026-12-23 07:04 UTC — 317 of 317 tests passed
+- Binary set built 2026-12-23T07:02:55Z from implementation `947611f9`, interface (hakoniwa-sensor-adapter) `be1940d6`
 - Toolchain: Microsoft(R) C/C++ Optimizing Compiler Version 19.44.35217 for x64
-- Binary set: MANIFEST.json sha256 `9d1feaf91823823ead1aab08e7be004aae7aec7664eabc6fb62a6fc3723c683d` (every file checked against it before the run)
+- Binary set: MANIFEST.json sha256 `6030d2a9762d70c4608e101b64f6fb36ba93da44afe2f6646f453790e026979d` (every file checked against it before the run)
 
 | Sensor | Sensor model | On a MuJoCo model | External plugin |
 |---|---|---|---|

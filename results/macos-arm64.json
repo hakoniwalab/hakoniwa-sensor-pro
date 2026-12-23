@@ -1,17 +1,17 @@
 {
   "platform": "macos-arm64",
-  "run": "2026-12-12 10:31 UTC",
+  "run": "2026-12-23 06:48 UTC",
   "total": 317,
   "passed": 317,
   "failed": [],
   "ctest_exit": 0,
   "excluded": "",
   "binaries": {
-    "built": "2026-12-12T10:31:23Z",
+    "built": "2026-12-23T06:47:59Z",
     "sources": {
       "sensors-pro": {
         "repository": "hakoniwalab/hakoniwa-mujoco-sensors-pro",
-        "revision": "fbc849c5b9d5c09d17626fd729c3cb02319dc016"
+        "revision": "947611f90f6ad71cde74a6ebecf2bea797592fbb"
       },
       "sensor-adapter": {
         "repository": "hakoniwalab/hakoniwa-sensor-adapter",
@@ -22,10 +22,10 @@
       "cmake": "cmake version 4.4.3",
       "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
       "build_type": "Release",
-      "mujoco_library": "libmujoco.3.16.0.dylib",
-      "mujoco_version": "3.16.0"
+      "mujoco_library": "libmujoco.4.2.0.dylib",
+      "mujoco_version": "4.2.0"
     },
-    "manifest_sha256": "2ecc1891616b7ea7e8c24ca036547b8d81ef57956c9b6879a0df10c7d31066e4"
+    "manifest_sha256": "f1353fccb1ee0fe863fa6ef2f5b66e2bf8e12aeef213f13f016547a65a750cb0"
   },
   "by_sensor": {
     "Rangefinder": {

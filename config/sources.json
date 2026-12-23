@@ -5,7 +5,7 @@
       "repository": "hakoniwalab/hakoniwa-mujoco-sensors-pro",
       "visibility": "private",
       "checkout": "../hakoniwa-mujoco-sensors-pro",
-      "revision": "fbc849c5b9d5c09d17626fd729c3cb02319dc016"
+      "revision": "947611f90f6ad71cde74a6ebecf2bea797592fbb"
     },
     "sensor-adapter": {
       "repository": "hakoniwalab/hakoniwa-sensor-adapter",

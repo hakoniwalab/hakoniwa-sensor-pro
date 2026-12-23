@@ -3,16 +3,16 @@
   "url": "https://github.com/google-deepmind/mujoco/releases/download/{version}/{package}",
   "platforms": {
     "macos-arm64": {
-      "package": "mujoco-{version}-macos-universal2.dmg",
-      "sha256": "e31ab79c0a5e4280649329f9812b6a402f3c3e416cee04f2f658e5ee26a4d85f"
+      "package": "mujoco-{version}-macos-arm64.dmg",
+      "sha256": "88957351b58ed052e06d1c905083f745796ea2b61119800ff3b32c311047f5bf"
     },
     "linux-x64": {
       "package": "mujoco-{version}-linux-x86_64.tar.gz",
-      "sha256": "139577c541d43716a63992ab698cbc7b09788b1d547fb82b682d59b40ef49b9d"
+      "sha256": "dcee29be206ff8a6505e976c92276943eefc5b7dc74a5ff3cd2522ef03df3152"
     },
     "windows-x64": {
       "package": "mujoco-{version}-windows-x86_64.zip",
-      "sha256": "0e25e6fc21fa8d6d214481d9d8a50e2649a7f1fba39c0176be4b8198cc6d84c3"
+      "sha256": "3e423ba77687a34cdca54d25db443542708c746a46373e7e0673006c699872ff"
     }
   }
 }

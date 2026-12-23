@@ -1,17 +1,17 @@
 {
   "platform": "windows-x64",
-  "run": "2026-12-12 10:40 UTC",
+  "run": "2026-12-23 07:04 UTC",
   "total": 317,
   "passed": 317,
   "failed": [],
   "ctest_exit": 0,
   "excluded": "",
   "binaries": {
-    "built": "2026-12-12T10:38:46Z",
+    "built": "2026-12-23T07:02:55Z",
     "sources": {
       "sensors-pro": {
         "repository": "hakoniwalab/hakoniwa-mujoco-sensors-pro",
-        "revision": "fbc849c5b9d5c09d17626fd729c3cb02319dc016"
+        "revision": "947611f90f6ad71cde74a6ebecf2bea797592fbb"
       },
       "sensor-adapter": {
         "repository": "hakoniwalab/hakoniwa-sensor-adapter",
@@ -23,9 +23,9 @@
       "compiler": "Microsoft(R) C/C++ Optimizing Compiler Version 19.44.35217 for x64",
       "build_type": "Release",
       "mujoco_library": "mujoco.lib",
-      "mujoco_version": "3.16.0"
+      "mujoco_version": "4.2.0"
     },
-    "manifest_sha256": "9d1feaf91823823ead1aab08e7be004aae7aec7664eabc6fb62a6fc3723c683d"
+    "manifest_sha256": "6030d2a9762d70c4608e101b64f6fb36ba93da44afe2f6646f453790e026979d"
   },
   "by_sensor": {
     "Rangefinder": {
@@ -368,9 +368,9 @@
     "MujocoRayCaster.T_MJR_I1_040_EnforcesMaximumDistance": true,
     "MujocoRayCaster.T_MJR_I1_050_RejectsInvalidInitializationAndUse": true,
     "MujocoRayCaster.T_MJR_I1_060_DoesNotModifyModelOrData": true,
+    "RayCastThreadPool.T_MJR_T1_010_CoversEveryIndexOnce": true,
     "RayCastThreadPool.T_MJR_T1_020_ServesConcurrentCallers": true,
     "RayCastThreadPool.T_MJR_T1_030_ThreadCountFromHostOrEnvironment": true,
-    "RayCastThreadPool.T_MJR_T1_010_CoversEveryIndexOnce": true,
     "MujocoBvhRayCaster.T_MJR_B1_080_ThreadsGiveTheSameHits": true,
     "MujocoBvhRayCaster.T_MJR_B1_090_HitsWorldGeomsThatCollideWithNothing": true,
     "MujocoBvhRayCaster.T_MJR_B1_100_LeafBoundsContainEachGeom": true,
@@ -411,11 +411,11 @@
     "Lidar.T_LID_I1_020_MujocoRoomAndMotionDistortion": true,
     "Lidar.SeededScansMatchAcrossProviderThreadsAndColumnSchedules": true,
     "DepthCamera.T_DEP_I1_010_MujocoRayGeometry": true,
+    "MujocoForceTorque.HangingToolReadsItsWeight": true,
     "MujocoForceTorque.RotatedSiteAxes": true,
     "MujocoForceTorque.ExternalPushAddsToReading": true,
     "MujocoForceTorque.SiteErrors": true,
     "MujocoForceTorque.AdapterOnMujocoTareThenPush": true,
-    "MujocoForceTorque.HangingToolReadsItsWeight": true,
     "MujocoJointSensor.HeldAgainstGravity": true,
     "MujocoJointSensor.JointErrors": true,
     "MujocoImageRenderer.T_MJI_I1_010_ManagesMultipleRendererLifetimes": true,

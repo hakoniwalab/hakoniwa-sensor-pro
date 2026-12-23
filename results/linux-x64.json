@@ -1,17 +1,17 @@
 {
   "platform": "linux-x64",
-  "run": "2026-12-12 10:36 UTC",
+  "run": "2026-12-23 06:53 UTC",
   "total": 317,
   "passed": 317,
   "failed": [],
   "ctest_exit": 0,
   "excluded": "",
   "binaries": {
-    "built": "2026-12-12T10:35:28Z",
+    "built": "2026-12-23T06:52:44Z",
     "sources": {
       "sensors-pro": {
         "repository": "hakoniwalab/hakoniwa-mujoco-sensors-pro",
-        "revision": "fbc849c5b9d5c09d17626fd729c3cb02319dc016"
+        "revision": "947611f90f6ad71cde74a6ebecf2bea797592fbb"
       },
       "sensor-adapter": {
         "repository": "hakoniwalab/hakoniwa-sensor-adapter",
@@ -20,12 +20,12 @@
     },
     "toolchain": {
       "cmake": "cmake version 3.28.3",
-      "compiler": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "compiler": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
       "build_type": "Release",
-      "mujoco_library": "libmujoco.so.3.16.0",
-      "mujoco_version": "3.16.0"
+      "mujoco_library": "libmujoco.so.4.2.0",
+      "mujoco_version": "4.2.0"
     },
-    "manifest_sha256": "4a6b6f8317bea9ad256db04b8aad3eac3e98659f458d2e606112f9bdc6ab0534"
+    "manifest_sha256": "e6496feb0534e4995748c4a61044a802b315630234a3ad30ed17585b8b8ef8f3"
   },
   "by_sensor": {
     "Rangefinder": {
