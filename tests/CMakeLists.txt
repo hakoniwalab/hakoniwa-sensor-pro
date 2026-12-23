@@ -44,6 +44,10 @@ if(WIN32)
     set(CMAKE_GTEST_DISCOVER_TESTS_DISCOVERY_MODE PRE_TEST)
 endif()
 
+# Seconds a test program may take to list its tests. CMake's default of 5 is too short where programs start
+# slowly: on a Windows PC, test_mujoco_mount took 6.35 s and ctest stopped before running any test.
+set(HAKO_TEST_DISCOVERY_TIMEOUT 60)
+
 # The binaries. The IMU, magnetometer, barometer and GPS models are in their own two
 # libraries, which the adapters library needs.
 set(_lib "${HAKO_SENSOR_PRO_DIST}/lib")
@@ -76,7 +80,7 @@ function(sensor_gtest name)
     add_executable(${name} ${_s}/test/${name}.cpp)
     target_link_libraries(${name} PRIVATE ${ARGN} GTest::gtest_main)
     target_compile_definitions(${name} PRIVATE ${_config})
-    gtest_discover_tests(${name})
+    gtest_discover_tests(${name} DISCOVERY_TIMEOUT ${HAKO_TEST_DISCOVERY_TIMEOUT})
 endfunction()
 function(sensor_test name test)
     add_executable(${name} ${_s}/test/${name}.cpp)
@@ -103,7 +107,7 @@ foreach(name test_force_torque_spec test_joint_spec)
     add_executable(${name} public/${name}.cpp)
     target_link_libraries(${name} PRIVATE hakoniwa_mujoco_sensors_adapters GTest::gtest_main)
     target_compile_definitions(${name} PRIVATE ${_config})
-    gtest_discover_tests(${name})
+    gtest_discover_tests(${name} DISCOVERY_TIMEOUT ${HAKO_TEST_DISCOVERY_TIMEOUT})
 endforeach()
 target_compile_definitions(test_implementation_descriptor PRIVATE HAKO_SENSORS_WITH_IMU_GNSS=1)
 foreach(sensor rangefinder lidar depth_camera rgb_camera)
@@ -120,7 +124,7 @@ set_property(TARGET hakoniwa_imu_gnss_sensor_models APPEND PROPERTY
 add_executable(test_sensor_models ${_d}/src/test/test_sensor_models.cpp)
 target_link_libraries(test_sensor_models PRIVATE hakoniwa_imu_gnss_sensor_models GTest::gtest_main)
 target_compile_definitions(test_sensor_models PRIVATE HAKO_TEST_PROJECT_ROOT="${_d}")
-gtest_discover_tests(test_sensor_models)
+gtest_discover_tests(test_sensor_models DISCOVERY_TIMEOUT ${HAKO_TEST_DISCOVERY_TIMEOUT})
 foreach(name test_hakoniwa_imu_sensor_adapter test_hakoniwa_mag_baro_gps_sensor_adapters)
     add_executable(${name} ${_d}/sensors/test/${name}.cpp)
     target_link_libraries(${name} PRIVATE hakoniwa_imu_gnss_sensor_adapters hakoniwa_imu_gnss_sensor_models)
@@ -134,12 +138,12 @@ target_include_directories(test_imu_gnss_baseline PRIVATE ${_s}/test)
 target_link_libraries(test_imu_gnss_baseline PRIVATE hakoniwa_mujoco_sensors_adapters GTest::gtest_main)
 target_compile_definitions(test_imu_gnss_baseline
     PRIVATE HAKO_IMU_GNSS_BASELINE_DIR="${_s}/test/data/imu-gnss-baseline")
-gtest_discover_tests(test_imu_gnss_baseline)
+gtest_discover_tests(test_imu_gnss_baseline DISCOVERY_TIMEOUT ${HAKO_TEST_DISCOVERY_TIMEOUT})
 add_executable(test_imu_gnss_spec public/test_imu_gnss_spec.cpp)
 target_link_libraries(test_imu_gnss_spec PRIVATE
     hakoniwa_imu_gnss_sensor_adapters hakoniwa_imu_gnss_sensor_models GTest::gtest_main)
 target_compile_definitions(test_imu_gnss_spec PRIVATE HAKO_SENSORS_CONFIG_DIR="${_d}/sensors/config")
-gtest_discover_tests(test_imu_gnss_spec)
+gtest_discover_tests(test_imu_gnss_spec DISCOVERY_TIMEOUT ${HAKO_TEST_DISCOVERY_TIMEOUT})
 
 # --- The sensors on a MuJoCo model (rays, forces, joints, rendering) ---
 set(HAKO_MUJOCO_ROOT "" CACHE PATH "MuJoCo release directory (include/, lib/) the binaries were built with")
@@ -166,7 +170,7 @@ if(HAKO_MUJOCO_ROOT AND HAKO_MUJOCO_LIBRARY)
     # The ray caster provider through its public entry point (written from the specification).
     add_executable(test_ray_caster_provider_spec public/test_ray_caster_provider_spec.cpp)
     target_link_libraries(test_ray_caster_provider_spec PRIVATE hakoniwa_mujoco_sensors_mujoco GTest::gtest_main)
-    gtest_discover_tests(test_ray_caster_provider_spec)
+    gtest_discover_tests(test_ray_caster_provider_spec DISCOVERY_TIMEOUT ${HAKO_TEST_DISCOVERY_TIMEOUT})
     sensor_gtest(test_mujoco_mount hakoniwa_mujoco_sensors_renderer)
     target_compile_definitions(test_mujoco_mount PRIVATE HAKO_TEST_WITH_RENDERER)
     foreach(name test_mujoco_rangefinder test_mujoco_lidar test_mujoco_depth_camera
@@ -205,7 +209,7 @@ if(HAKO_MUJOCO_ROOT AND HAKO_MUJOCO_LIBRARY)
             HAKO_EXPECTED_MUJOCO_VERSION="${_mujoco_version}")
         # Linux: a dlopen'ed library's dependencies are found through LD_LIBRARY_PATH.
         string(REPLACE ";" ":" _plugin_lib_path "${_plugin_lib_dirs}")
-        gtest_discover_tests(test_plugin_spec PROPERTIES ENVIRONMENT "LD_LIBRARY_PATH=${_plugin_lib_path}")
+        gtest_discover_tests(test_plugin_spec DISCOVERY_TIMEOUT ${HAKO_TEST_DISCOVERY_TIMEOUT} PROPERTIES ENVIRONMENT "LD_LIBRARY_PATH=${_plugin_lib_path}")
     endif()
 endif()
 
