@@ -154,10 +154,10 @@ Passed / run. Common: the implementation descriptor, the MuJoCo ray caster and i
 
 ### macos-arm64
 
-- Run: 2026-12-12 10:31 UTC — 317 of 317 tests passed
-- Binary set built 2026-12-12T10:31:23Z from implementation `fbc849c5`, interface (hakoniwa-sensor-adapter) `be1940d6`
+- Run: 2026-12-23 01:20 UTC — 317 of 317 tests passed
+- Binary set built 2026-12-23T01:19:38Z from implementation `d4cd8283`, interface (hakoniwa-sensor-adapter) `be1940d6`
 - Toolchain: Apple clang version 21.0.0 (clang-2100.4.1.1)
-- Binary set: MANIFEST.json sha256 `2ecc1891616b7ea7e8c24ca036547b8d81ef57956c9b6879a0df10c7d31066e4` (every file checked against it before the run)
+- Binary set: MANIFEST.json sha256 `37e9298b2040a0756dd63932dc86493ccc95af377182c50a87358210d43fe512` (every file checked against it before the run)
 
 | Sensor | Sensor model | On a MuJoCo model | External plugin |
 |---|---|---|---|
