@@ -803,7 +803,7 @@ bool fast_walks_expected()
 #elif defined(__APPLE__) && defined(__x86_64__)
     return mj_version() == 4002000;
 #elif defined(__x86_64__) || defined(_M_X64)
-    return mj_version() == 3016000;
+    return mj_version() == 3016000 || mj_version() == 4002000;
 #else
     return false;
 #endif

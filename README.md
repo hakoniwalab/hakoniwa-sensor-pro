@@ -91,10 +91,8 @@ LiDAR, rangefinders and ray-cast depth cameras cast their rays through the host'
 | | macOS arm64 | Linux x64 | Windows x64 |
 |---|---|---|---|
 | Fast ray casting (hierarchy, threads) | yes | yes | yes |
-| Fast path for meshes and height fields | yes | not with MuJoCo 4.2.0 | not with MuJoCo 4.2.0 |
+| Fast path for meshes and height fields | yes | yes | yes |
 | SIMD | yes (NEON) | not yet | not yet |
-
-The fast path for meshes and height fields is used only where its hits are checked bit by bit against the MuJoCo version of the release. On x86-64 (Linux and Windows) it has not been checked against MuJoCo 4.2.0, so MuJoCo's own ray tests decide these geoms there: the hits are the same, and scans of worlds with many meshes or height fields can take longer than with release 1.0.0 (MuJoCo 3.16.0), which has the fast path on all three platforms.
 
 Measured on a MacBook Pro (M2 Pro, 12 cores, on AC power), in the Tokyo Metropolitan Government Building district world (128 × 1,800 rays, 36 columns at a time, 50 times), with release 1.0.0 and MuJoCo 3.16.0: 81.1 ms on 1 thread, 12.3 ms on 12 threads.
 
