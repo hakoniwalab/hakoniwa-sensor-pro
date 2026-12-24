@@ -48,15 +48,10 @@ Each [release](https://github.com/hakoniwalab/hakoniwa-sensor-pro/releases) has 
 |---|---|---|---|
 | macOS, Apple silicon | `macos-arm64` | macOS 27.2 | Apple clang 21 |
 | Ubuntu, x86-64 (also under WSL2 on Windows) | `linux-x64` | Ubuntu 24.04 | GCC 13 |
-| Windows, x86-64 | `windows-x64` | Windows 11 | MSVC 19.44 (Visual Studio 2022), x64, Release |
+
+Windows binaries are not provided, and the `windows-x64` archives of past releases have been withdrawn. On Windows, use the `linux-x64` archive in Ubuntu 24.04 on WSL2.
 
 The libraries are C++17. A host also needs, for the MuJoCo parts, the MuJoCo version below, and for the image renderer (RGB and rendered depth cameras) OpenGL and GLFW 3.3 or later.
-
-On Windows the libraries follow the Windows names: `<name>.lib` in place of `lib<name>.a`, and the plugin is `hakoniwa_mujoco_sensors_plugin.dll`. A host on Windows also needs:
-
-- the Microsoft Visual C++ runtime (`VCRUNTIME140.dll`, `VCRUNTIME140_1.dll`, `MSVCP140.dll`; Visual Studio 2022 or its redistributable);
-- `mujoco.dll` (MuJoCo's `bin/`) and, for the image renderer, `glfw3.dll`, beside the program or on `PATH` (a Windows DLL carries no library search path);
-- the same Hakoniwa core version as the plugin, when it uses PDU output or services. The Windows Hakoniwa core is a static library linked into the plugin, so no core DLL is loaded; the plugin and the host's own core meet through shared memory, which needs the same core version and build limits on both sides. `MANIFEST.json` names that core under `hakoniwa_core`: its version, source revision and build limits.
 
 Built with the MuJoCo version in [MUJOCO_VERSION.txt](MUJOCO_VERSION.txt) (the implementation's own, synchronised with the tests). The MuJoCo parts (`libhakoniwa_mujoco_sensors_mujoco.a`, `libhakoniwa_mujoco_sensors_renderer.a`, the plugin) must be used with that version; the other libraries do not use MuJoCo. Each archive's `MANIFEST.json` names the MuJoCo library it was built with.
 
@@ -88,11 +83,11 @@ The contract a host can rely on is the interface. A host that calls these header
 
 LiDAR, rangefinders and ray-cast depth cameras cast their rays through the host's ray caster. `libhakoniwa_mujoco_sensors_mujoco.a` has a faster one for MuJoCo worlds, offered through the interface's ray caster provider ([ray-caster-provider.md](https://github.com/hakoniwalab/hakoniwa-sensor-adapter/blob/main/docs/spec/ray-caster-provider.md), `RCP-*`, provider version 2): entry `HAKO_RAY_CASTER_PROVIDER_ENTRY(hakoniwa)`. It walks a bounding volume hierarchy of the world shared by all the sensors of the world and casts on several threads; the hits are those of MuJoCo's own `mj_ray` (hit or miss, the geom, the normal; distances within 1e-12 m). The number of threads is set per world (`RayCastWorldSetup::threads`, 0 = the host's CPU count; hakoniwa-robot-runtime: `sensors.ray_cast.threads`), and the environment variable `HAKO_RAY_CAST_THREADS` takes precedence. Threads change only the speed, never the values.
 
-| | macOS arm64 | Linux x64 | Windows x64 |
-|---|---|---|---|
-| Fast ray casting (hierarchy, threads) | yes | yes | yes |
-| Fast path for meshes and height fields | yes | yes | yes |
-| SIMD | yes (NEON) | not yet | not yet |
+| | macOS arm64 | Linux x64 |
+|---|---|---|
+| Fast ray casting (hierarchy, threads) | yes | yes |
+| Fast path for meshes and height fields | yes | yes |
+| SIMD | yes (NEON) | not yet |
 
 Measured on a MacBook Pro (M2 Pro, 12 cores, on AC power), in the Tokyo Metropolitan Government Building district world (128 × 1,800 rays, 36 columns at a time, 50 times), with release 1.0.0 and MuJoCo 3.16.0: 81.1 ms on 1 thread, 12.3 ms on 12 threads.
 

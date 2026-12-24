@@ -1,5 +1,7 @@
 # Running the tests
 
+> Windows binaries are no longer provided, so the Windows blocks below cannot be run against a released archive. On Windows, follow the Linux blocks in Ubuntu 24.04 on WSL2.
+
 This runs the tests of this repository against a released binary set on your machine and writes the test status and the requirement traceability for it. Platforms: macOS arm64, Ubuntu 24.04 x86-64 (also under WSL2 on Windows) and Windows 11 x64; each step gives the macOS block first, then the Linux block, then the Windows block.
 
 Type the blocks in order, in a terminal, from one working directory. Everything goes into `~/hakoniwa-sensor-check`. On Windows, use the **x64 Native Tools PowerShell for VS 2022** (or a PowerShell where the MSVC x64 environment is set), and type the PowerShell blocks; the tests are built with MSVC and Ninja, in Release like the binaries.
