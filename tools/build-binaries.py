@@ -79,7 +79,7 @@ def check_path_length(build, sources):
                  "folder), or enable long paths (LongPathsEnabled; needs an administrator).")
 
 LIBRARIES = [
-    "libhakoniwa_mujoco_sensors_adapters.a",   # joint, force-torque, LiDAR, rangefinder, depth and RGB cameras
+    "libhakoniwa_mujoco_sensors_adapters.a",   # joint, force-torque, touch, LiDAR, rangefinder, depth and RGB cameras
     "libhakoniwa_imu_gnss_sensor_adapters.a",  # IMU, magnetometer, barometer, GNSS
     "libhakoniwa_imu_gnss_sensor_models.a",
     "libhakoniwa_mujoco_sensors_mujoco.a",     # MuJoCo ray caster, wrench and joint sources

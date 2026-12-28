@@ -28,9 +28,9 @@ TEST(ImplementationDescriptor, ProvidesEveryAdapterOfThisLibraryAndNothingElse)
 #if defined(HAKO_SENSORS_WITH_IMU_GNSS) && HAKO_SENSORS_WITH_IMU_GNSS
     // With the IMU/GNSS models (src/imu_gnss): IMU, magnetometer, barometer and GPS as well.
     const std::vector<std::string> expected{"imu", "mag", "baro", "gps", "rangefinder", "lidar",
-                                            "depth_camera", "rgb_camera", "force_torque", "joint"};
+                                            "depth_camera", "rgb_camera", "force_torque", "joint", "touch"};
 #else
-    const std::vector<std::string> expected{"rangefinder", "lidar", "depth_camera", "rgb_camera", "force_torque", "joint"};
+    const std::vector<std::string> expected{"rangefinder", "lidar", "depth_camera", "rgb_camera", "force_torque", "joint", "touch"};
 #endif
     EXPECT_EQ(sa::provided_sensor_types(*implementation), expected);
 }

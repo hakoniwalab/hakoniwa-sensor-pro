@@ -93,6 +93,11 @@
     },
     {
       "source": "sensors-pro",
+      "from": "test/test_touch_sensor.cpp",
+      "to": "tests/sensors/test/test_touch_sensor.cpp"
+    },
+    {
+      "source": "sensors-pro",
       "from": "test/test_implementation_descriptor.cpp",
       "to": "tests/sensors/test/test_implementation_descriptor.cpp"
     },

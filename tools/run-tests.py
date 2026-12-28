@@ -27,13 +27,14 @@ ROOT = Path(__file__).resolve().parent.parent
 WINDOWS = sys.platform == "win32"
 BEGIN, END = "<!-- test-status:begin -->", "<!-- test-status:end -->"
 
-SENSORS = ["Joint", "Force-torque", "IMU", "Magnetometer", "Barometer", "GNSS",
+SENSORS = ["Joint", "Force-torque", "Touch", "IMU", "Magnetometer", "Barometer", "GNSS",
            "2D/3D LiDAR", "Rangefinder", "Depth camera", "RGB camera", "Common"]
 STAGES = [("model", "Sensor model"), ("mujoco", "On a MuJoCo model"),
           ("plugin", "External plugin")]
 
 # Test suite (or ctest name) -> (sensors, stage).
 SUITE = {
+    "TouchSensor": ("Touch", "model"),
     "JointSensor": ("Joint", "model"), "ForceTorque": ("Force-torque", "model"),
     "ForceTorqueVibration": ("Force-torque", "model"), "ForceTorqueVibrationLoad": ("Force-torque", "model"),
     "ForceTorqueVibrationMotion": ("Force-torque", "model"), "ForceTorqueVibrationRun": ("Force-torque", "model"),
