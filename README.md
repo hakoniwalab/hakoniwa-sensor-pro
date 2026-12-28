@@ -20,6 +20,7 @@ It is one implementation of the public sensor interface [hakoniwa-sensor-adapter
 |---|---|---|---|
 | Joint: encoder, joint torque | `joint_sensor_adapter.hpp` | [joint.md](https://github.com/hakoniwalab/hakoniwa-sensor-adapter/blob/main/docs/spec/joint.md) (`JNT-ADP-*`) | resolution (counts), offset, cyclic error, backlash, stiffness, noise, delay, velocity from differences, torque from a sensor or from motor current |
 | Force-torque (6 axes) | `force_torque_sensor_adapter.hpp` | [force-torque.md](https://github.com/hakoniwalab/hakoniwa-sensor-adapter/blob/main/docs/spec/force-torque.md) (`FTS-ADP-*`) | delay, low-pass filter, nonlinearity, scale error and crosstalk, bias, drift, noise, resolution, range and overload, tare |
+| Touch: button, bumper, contact surface | `touch_sensor_adapter.hpp` | [touch.md](https://github.com/hakoniwalab/hakoniwa-sensor-adapter/blob/main/docs/spec/touch.md) (`TCH-ADP-*`) | none: pressed or released by thresholds on the travel or the force, with hysteresis and a sampling period (the interface's reference implementation) |
 | IMU: gyroscope, accelerometer | `imu_sensor_adapter.hpp` | [gyro.md](https://github.com/hakoniwalab/hakoniwa-sensor-adapter/blob/main/docs/spec/gyro.md), [accelerometer.md](https://github.com/hakoniwalab/hakoniwa-sensor-adapter/blob/main/docs/spec/accelerometer.md) (`SEN-GYR-*`, `SEN-ACC-*`) | scale error and cross-axis sensitivity, filter, delay, offset, noise, drift (three models), resolution, saturation |
 | Magnetometer | `mag_sensor_adapter.hpp` | [magnetometer.md](https://github.com/hakoniwalab/hakoniwa-sensor-adapter/blob/main/docs/spec/magnetometer.md) (`SEN-MAG-*`) | hard and soft iron, noise, drift, resolution, range |
 | Barometer | `baro_sensor_adapter.hpp` | [barometer.md](https://github.com/hakoniwalab/hakoniwa-sensor-adapter/blob/main/docs/spec/barometer.md) (`SEN-BAR-*`) | standard atmosphere, offset, noise, drift, delay, resolution, range |
@@ -37,7 +38,7 @@ Each [release](https://github.com/hakoniwalab/hakoniwa-sensor-pro/releases) has 
 
 | In the archive | Contents |
 |---|---|
-| `lib/` | `libhakoniwa_mujoco_sensors_adapters.a` (joint, force-torque, LiDAR, rangefinder, depth and RGB cameras; the `hakoniwa` implementation entry), `libhakoniwa_imu_gnss_sensor_adapters.a` and `libhakoniwa_imu_gnss_sensor_models.a` (IMU, magnetometer, barometer, GNSS), the MuJoCo parts (`libhakoniwa_mujoco_sensors_mujoco.a`, the ray caster; `libhakoniwa_mujoco_sensors_renderer.a`, the image renderer) the external sensor plugin (`hakoniwa_mujoco_sensors_plugin.so`) and the implementation as a shared library (`hakoniwa_sensor_pro.so`; see [Opening by name](#opening-by-name)) |
+| `lib/` | `libhakoniwa_mujoco_sensors_adapters.a` (joint, force-torque, touch, LiDAR, rangefinder, depth and RGB cameras; the `hakoniwa` implementation entry), `libhakoniwa_imu_gnss_sensor_adapters.a` and `libhakoniwa_imu_gnss_sensor_models.a` (IMU, magnetometer, barometer, GNSS), the MuJoCo parts (`libhakoniwa_mujoco_sensors_mujoco.a`, the ray caster; `libhakoniwa_mujoco_sensors_renderer.a`, the image renderer) the external sensor plugin (`hakoniwa_mujoco_sensors_plugin.so`) and the implementation as a shared library (`hakoniwa_sensor_pro.so`; see [Opening by name](#opening-by-name)) |
 | `include/` | the public headers of the implementation |
 | `MANIFEST.json` | the source revisions, the toolchain and the SHA-256 of every file |
 | `LICENSE`, `LICENSE.md`, `LICENSE-ja.md`, `LICENSE-tests`, `THIRD_PARTY_NOTICES.md` | the license of the binaries and the third-party notices |
@@ -77,6 +78,8 @@ A host links the static libraries and registers the implementation through the i
 | `libhakoniwa_mujoco_sensors_renderer.a` | for rendered depth and RGB cameras; needs MuJoCo, OpenGL and GLFW |
 
 The force-torque vibration model is registered through the host model entry, `HAKO_SENSOR_HOST_MODEL_ENTRY(hakoniwa)`, in the same libraries. Hosts that build from configuration take the list as is, for example `HAKO_URBAN_SENSOR_LIBRARIES` in hakoniwa-urban-mobility or `HAKO_ROBOT_ARM_SENSOR_LIBRARIES` in hakoniwa-robot-arm; for hakoniwa-robot-runtime, see its sensor documentation.
+
+**The interface version.** From 1.2.0 the implementation's table of sensors is version 2, which added the touch sensor. A host built with an older hakoniwa-sensor-adapter accepts version 1 only and refuses it: build the host with the interface revision in [config/sources.json](config/sources.json) or later. The external sensor plugin is not affected; it has no touch sensor.
 
 ### Opening by name
 
