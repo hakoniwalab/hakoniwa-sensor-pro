@@ -40,6 +40,7 @@ STATUS = {"internal": "Hakoniwa Lab internal test (publication in preparation)",
           "per-sensor": "Checked by each sensor's tests", "retired": "Retired",
           "unnamed": "Test design names a check without a test ID", "host": "Host requirement (not the adapter's)", "elsewhere": "Implementation test not in this repository",
           "review": "Code review", "private-test": "Implementation test (internal headers, not published)",
+          "not-offered": "Not offered by this implementation",
           "none": "No test"}
 
 # Test files without TEST(...): the ctest name of the whole file.
@@ -211,7 +212,7 @@ def update(results, out_dir=None):
         lines += [f"## {title}", "", f"Specification: [{file}]({url})", "",
                   "| Requirement | Specification | Tests | " + " | ".join(platforms) + " |",
                   "|---|---|---|" + "---|" * len(platforms)]
-        count = {"tested": 0, "passed": 0, "internal": 0, "per-sensor": 0, "retired": 0, "unnamed": 0, "host": 0, "elsewhere": 0, "review": 0, "private-test": 0, "none": 0}
+        count = {"tested": 0, "passed": 0, "internal": 0, "per-sensor": 0, "retired": 0, "unnamed": 0, "host": 0, "elsewhere": 0, "review": 0, "private-test": 0, "not-offered": 0, "none": 0}
         for rid, _, text, _who in rows:
             status, cells = verdict(rid)
             count[status] += 1
@@ -232,7 +233,7 @@ def update(results, out_dir=None):
     reasons = [("retired", "retired"), ("host", "host requirement"), ("per-sensor", "checked by each sensor's tests"),
                ("internal", "Hakoniwa Lab internal test"), ("unnamed", "check without a test ID"),
                ("elsewhere", "test outside this repository"), ("review", "code review"),
-               ("none", "no test")]
+               ("not-offered", "not offered"), ("none", "no test")]
     table = ["| Specification | Requirements | Tested | Passed | Not tested here: reason |",
              "|---|---:|---:|---:|---|"]
     for title, link, n, c in summary:

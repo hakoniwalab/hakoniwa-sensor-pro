@@ -10,7 +10,7 @@
 #include <fstream>
 #include <nlohmann/json.hpp>
 
-using namespace hako::aircraft::impl;
+using namespace hakoniwa::imu_gnss_sensors::model;
 namespace
 {
 constexpr double pi = 3.14159265358979323846;

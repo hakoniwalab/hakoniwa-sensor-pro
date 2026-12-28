@@ -29,6 +29,7 @@ def static_library(name):
 
 
 PLUGIN = "hakoniwa_mujoco_sensors_plugin." + ("dll" if WINDOWS else "so")
+IMPLEMENTATION = "hakoniwa_sensor_pro." + ("dll" if WINDOWS else "so")
 # Windows without long paths (LongPathsEnabled) opens no path over 259 characters, and cl opens an include
 # as <directory of the including file>/<"../.." path as written>. The build tree uses short names there.
 MAX_PATH = 259
@@ -85,6 +86,7 @@ LIBRARIES = [
     static_library("hakoniwa_mujoco_sensors_mujoco"),     # MuJoCo ray caster, wrench and joint sources
     static_library("hakoniwa_mujoco_sensors_renderer"),   # MuJoCo image renderer (cameras)
     PLUGIN,                                               # external sensor plugin (C boundary)
+    IMPLEMENTATION,                                       # the implementation, opened by its name "hakoniwa"
 ]
 
 
@@ -106,7 +108,7 @@ def platform_name():
 
 
 def strip_build_paths(plugin):
-    """The shipped plugin must not carry this machine's library paths: no rpath, and its libraries found by name.
+    """A shipped shared library must not carry this machine's library paths: no rpath, and its libraries found by name.
 
     macOS: delete every LC_RPATH, refer to GLFW as @rpath/libglfw.3.dylib, re-sign (ad hoc).
     Linux: CMAKE_SKIP_RPATH leaves no RPATH/RUNPATH; checked here.
@@ -138,6 +140,37 @@ def dumpbin(*args):
     return subprocess.run(["dumpbin", "/nologo", *map(str, args)], capture_output=True, text=True, check=True).stdout
 
 
+def needed_libraries(library):
+    """The shared libraries a shared library names, read from the binary."""
+    if WINDOWS:
+        lines = dumpbin("/dependents", library).splitlines()
+        start = next(i for i, line in enumerate(lines) if "has the following dependencies" in line)
+        needed = []
+        for line in lines[start + 1:]:
+            if line.strip().lower().endswith(".dll"):
+                needed.append(line.strip())
+            elif needed and not line.strip():
+                break
+        return needed
+    if sys.platform == "darwin":
+        lines = subprocess.run(["otool", "-L", str(library)], capture_output=True, text=True, check=True).stdout.splitlines()[1:]
+        return [line.strip().split(" (")[0] for line in lines if line.strip()]
+    out = subprocess.run(["readelf", "-d", str(library)], capture_output=True, text=True, check=True).stdout
+    return [line.split("[", 1)[1].rstrip("]") for line in out.splitlines() if "(NEEDED)" in line]
+
+
+def implementation_dependencies(library):
+    return {
+        "shared_libraries": needed_libraries(library),
+        "notes": [
+            "Loading it needs MuJoCo of toolchain.mujoco_version, because its ray caster uses MuJoCo; it needs no "
+            "Hakoniwa core, GLFW or OpenGL. It carries no search path, the host supplies the library directories.",
+            "The host must be built with the same C++ standard library and settings: the loader of "
+            "hakoniwa-sensor-adapter compares them and refuses the library when they differ.",
+        ],
+    }
+
+
 def plugin_dependencies(plugin):
     """What the plugin needs at load time, read from the binary: the shared libraries it names and the Hakoniwa
     core functions it imports. PDU and services call the core only when the host passes pdu_config_path or
@@ -145,14 +178,7 @@ def plugin_dependencies(plugin):
     if WINDOWS:
         # The Windows Hakoniwa core is static (assets.lib, conductor.lib, hako.lib): the plugin contains it and
         # imports no core function; it names the DLLs it needs (dumpbin /dependents).
-        lines = dumpbin("/dependents", plugin).splitlines()
-        start = next(i for i, line in enumerate(lines) if "has the following dependencies" in line)
-        needed = []
-        for line in lines[start + 1:]:
-            if line.strip().endswith(".dll") or line.strip().endswith(".DLL"):
-                needed.append(line.strip())
-            elif needed and not line.strip():
-                break
+        needed = needed_libraries(plugin)
         return {
             "shared_libraries": needed,
             "hakoniwa_core_functions": [],
@@ -164,12 +190,7 @@ def plugin_dependencies(plugin):
                 "The static libraries in lib/ need no Hakoniwa core; the MuJoCo parts need MuJoCo.",
             ],
         }
-    if sys.platform == "darwin":
-        lines = subprocess.run(["otool", "-L", str(plugin)], capture_output=True, text=True, check=True).stdout.splitlines()[1:]
-        needed = [line.strip().split(" (")[0] for line in lines if line.strip()]
-    else:
-        out = subprocess.run(["readelf", "-d", str(plugin)], capture_output=True, text=True, check=True).stdout
-        needed = [line.split("[", 1)[1].rstrip("]") for line in out.splitlines() if "(NEEDED)" in line]
+    needed = needed_libraries(plugin)
     undefined = subprocess.run(["nm", "-u", str(plugin)], capture_output=True, text=True, check=True).stdout.split()
     hako = sorted({u.lstrip("_").split("@")[0] for u in undefined if u.lstrip("_").startswith("hako_")})
     return {
@@ -275,6 +296,7 @@ def main():
     for name in LIBRARIES:
         shutil.copy2(build / CMAKE_DIR / name, dist / "lib" / name)
     strip_build_paths(dist / "lib" / PLUGIN)
+    strip_build_paths(dist / "lib" / IMPLEMENTATION)
     shutil.copytree(ROOT / "include", dist / "include")
 
     files = sorted(p for p in dist.rglob("*") if p.is_file())
@@ -292,7 +314,8 @@ def main():
         # The core the plugin was built against: on Windows it is linked into the plugin, elsewhere the host loads
         # libassets; PDU output and services share memory with the host's core, which needs the same version.
         "hakoniwa_core": hakoniwa_core(args.hakoniwa_prefix),
-        "runtime_dependencies": {f"lib/{PLUGIN}": plugin_dependencies(dist / "lib" / PLUGIN)},
+        "runtime_dependencies": {f"lib/{PLUGIN}": plugin_dependencies(dist / "lib" / PLUGIN),
+                                 f"lib/{IMPLEMENTATION}": implementation_dependencies(dist / "lib" / IMPLEMENTATION)},
         "files": {p.relative_to(dist).as_posix(): sha256(p) for p in files},
     }
     (dist / "MANIFEST.json").write_bytes((json.dumps(manifest, indent=2) + "\n").encode())

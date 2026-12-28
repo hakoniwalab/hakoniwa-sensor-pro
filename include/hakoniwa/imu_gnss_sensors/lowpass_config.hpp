@@ -3,7 +3,7 @@
 // Settings of the optional IMU low-pass filter ([SEN-COM-460] .. [SEN-COM-470]); the filter itself is internal
 // to the implementation (src/aircraft/impl/sensors/imu_lowpass.hpp).
 
-namespace hako::aircraft::impl {
+namespace hakoniwa::imu_gnss_sensors::model {
 
 struct LowpassConfig {
     enum class Type { Chebyshev2, Butterworth };
@@ -14,4 +14,4 @@ struct LowpassConfig {
     double cutoff_hz{0.0};                // butterworth (-3 dB)
 };
 
-}  // namespace hako::aircraft::impl
+}  // namespace hakoniwa::imu_gnss_sensors::model

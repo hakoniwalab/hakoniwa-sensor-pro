@@ -11,8 +11,8 @@ test       the release tests against that binary set (tools/run-tests.py); --upd
            results/<platform>.json, docs/traceability.md and the README status (maintainers)
 install    copy the binary set to <install-dir>/share/hakoniwa-sensor-pro/dist/<platform> and name it in
            <install-dir>/share/hakoniwa-sensor-pro/installed.json
-smoke      load the installed external sensor plugin and find its entry, with the Hakoniwa core,
-           MuJoCo and GLFW found by name as a host would
+smoke      load the installed shared libraries (the external sensor plugin and the implementation) and
+           find their entries, with the Hakoniwa core, MuJoCo and GLFW found by name as a host would
 package    (extension) the release archive of the installed binary set, in
            <install-dir>/share/hakoniwa-sensor-pro/release/ (tools/package.py; needs a passed test record)
 
@@ -44,6 +44,8 @@ ROOT = Path(__file__).resolve().parents[1]
 WINDOWS = sys.platform == "win32"
 PLUGIN = "hakoniwa_mujoco_sensors_plugin.dll" if WINDOWS else "hakoniwa_mujoco_sensors_plugin.so"
 PLUGIN_ENTRY = "hako_external_sensor_plugin_v1"
+IMPLEMENTATION = "hakoniwa_sensor_pro.dll" if WINDOWS else "hakoniwa_sensor_pro.so"
+IMPLEMENTATION_ENTRY = "hako_sensor_adapter_implementation_hakoniwa"
 
 
 class HakoError(RuntimeError):
@@ -337,15 +339,15 @@ def library_environment(s: dict) -> dict[str, str]:
 
 def smoke(s: dict) -> int:
     recorded(s)
-    plugin = installed(s) / "lib" / PLUGIN
-    if not plugin.is_file():
-        raise HakoError(f"{plugin} is missing; run install first")
-    # Windows: winmode=0 lets LoadLibrary find the plugin's DLLs on PATH, as a host's would.
+    # Windows: winmode=0 lets LoadLibrary find a library's DLLs on PATH, as a host's would.
     load = "ctypes.CDLL(sys.argv[1], winmode=0)" if WINDOWS else "ctypes.CDLL(sys.argv[1])"
-    code = (f"import ctypes, sys; lib = {load}; "
-            f"getattr(lib, '{PLUGIN_ENTRY}'); print('loaded', sys.argv[1])")
-    run([sys.executable, "-c", code, plugin], env=library_environment(s))
-    print(f"[OK] the plugin loads and exports {PLUGIN_ENTRY}")
+    for name, entry in ((PLUGIN, PLUGIN_ENTRY), (IMPLEMENTATION, IMPLEMENTATION_ENTRY)):
+        library = installed(s) / "lib" / name
+        if not library.is_file():
+            raise HakoError(f"{library} is missing; run install first")
+        code = f"import ctypes, sys; lib = {load}; getattr(lib, '{entry}'); print('loaded', sys.argv[1])"
+        run([sys.executable, "-c", code, library], env=library_environment(s))
+        print(f"[OK] {name} loads and exports {entry}")
     return 0
 
 

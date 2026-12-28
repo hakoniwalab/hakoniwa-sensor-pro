@@ -37,7 +37,7 @@ Each [release](https://github.com/hakoniwalab/hakoniwa-sensor-pro/releases) has 
 
 | In the archive | Contents |
 |---|---|
-| `lib/` | `libhakoniwa_mujoco_sensors_adapters.a` (joint, force-torque, LiDAR, rangefinder, depth and RGB cameras; the `hakoniwa` implementation entry), `libhakoniwa_imu_gnss_sensor_adapters.a` and `libhakoniwa_imu_gnss_sensor_models.a` (IMU, magnetometer, barometer, GNSS), the MuJoCo parts (`libhakoniwa_mujoco_sensors_mujoco.a`, the ray caster; `libhakoniwa_mujoco_sensors_renderer.a`, the image renderer) and the external sensor plugin (`hakoniwa_mujoco_sensors_plugin.so`) |
+| `lib/` | `libhakoniwa_mujoco_sensors_adapters.a` (joint, force-torque, LiDAR, rangefinder, depth and RGB cameras; the `hakoniwa` implementation entry), `libhakoniwa_imu_gnss_sensor_adapters.a` and `libhakoniwa_imu_gnss_sensor_models.a` (IMU, magnetometer, barometer, GNSS), the MuJoCo parts (`libhakoniwa_mujoco_sensors_mujoco.a`, the ray caster; `libhakoniwa_mujoco_sensors_renderer.a`, the image renderer) the external sensor plugin (`hakoniwa_mujoco_sensors_plugin.so`) and the implementation as a shared library (`hakoniwa_sensor_pro.so`; see [Opening by name](#opening-by-name)) |
 | `include/` | the public headers of the implementation |
 | `MANIFEST.json` | the source revisions, the toolchain and the SHA-256 of every file |
 | `LICENSE`, `LICENSE.md`, `LICENSE-ja.md`, `LICENSE-tests`, `THIRD_PARTY_NOTICES.md` | the license of the binaries and the third-party notices |
@@ -53,7 +53,7 @@ Windows binaries are not provided, and the `windows-x64` archives of past releas
 
 The libraries are C++17. A host also needs, for the MuJoCo parts, the MuJoCo version below, and for the image renderer (RGB and rendered depth cameras) OpenGL and GLFW 3.3 or later.
 
-Built with the MuJoCo version in [MUJOCO_VERSION.txt](MUJOCO_VERSION.txt) (the implementation's own, synchronised with the tests). The MuJoCo parts (`libhakoniwa_mujoco_sensors_mujoco.a`, `libhakoniwa_mujoco_sensors_renderer.a`, the plugin) must be used with that version; the other libraries do not use MuJoCo. Each archive's `MANIFEST.json` names the MuJoCo library it was built with.
+Built with the MuJoCo version in [MUJOCO_VERSION.txt](MUJOCO_VERSION.txt) (the implementation's own, synchronised with the tests). The MuJoCo parts (`libhakoniwa_mujoco_sensors_mujoco.a`, `libhakoniwa_mujoco_sensors_renderer.a`, the plugin, `hakoniwa_sensor_pro.so`) must be used with that version; the other libraries do not use MuJoCo. Each archive's `MANIFEST.json` names the MuJoCo library it was built with.
 
 The plugin carries no library search path: a host that loads it supplies the Hakoniwa core libraries (`libassets`), MuJoCo and GLFW. What the plugin needs at load time is recorded in each archive's `MANIFEST.json` under `runtime_dependencies`, read from the binary itself: the shared libraries it names and the Hakoniwa core functions it imports (a core that has all of them is needed; for example `hako_asset_simulation_state` is missing from older cores). PDU output and services call the core only when the host passes `pdu_config_path` or `service_config_dir`; without them no core function is called, but `libassets` must still be found to load the plugin. The static libraries in `lib/` need no Hakoniwa core.
 
@@ -70,6 +70,24 @@ A host links the static libraries and registers the implementation through the i
 | `libhakoniwa_mujoco_sensors_renderer.a` | for rendered depth and RGB cameras; needs MuJoCo, OpenGL and GLFW |
 
 The force-torque vibration model is registered through the host model entry, `HAKO_SENSOR_HOST_MODEL_ENTRY(hakoniwa)`, in the same libraries. Hosts that build from configuration take the list as is, for example `HAKO_URBAN_SENSOR_LIBRARIES` in hakoniwa-urban-mobility or `HAKO_ROBOT_ARM_SENSOR_LIBRARIES` in hakoniwa-robot-arm; for hakoniwa-robot-runtime, see its sensor documentation.
+
+### Opening by name
+
+A host can also choose Sensor PRO in its configuration, without linking it. `lib/hakoniwa_sensor_pro.so` is the implementation as a shared library, for the interface's [implementation loader](https://github.com/hakoniwalab/hakoniwa-sensor-adapter/blob/main/docs/spec/implementation-loader.md) (`IML-*`):
+
+```json
+{
+  "implementations": {
+    "hakoniwa": "lib/hakoniwa_sensor_pro.so"
+  }
+}
+```
+
+It has the sensors, the force-torque vibration model and the fast ray caster for MuJoCo worlds. It does not have the image renderer: rendered depth and RGB cameras need `libhakoniwa_mujoco_sensors_renderer.a` or a renderer of the host.
+
+- It needs MuJoCo to load, also when no sensor casts rays. The host supplies the library directory, as for the plugin.
+- The host must be built with the same C++ standard library and settings. The loader compares them and refuses the library, with the reason, when they differ.
+- It shows only its entry points, so it can be in one program with other implementations.
 
 ### Why `include/` has headers
 
@@ -217,7 +235,7 @@ Every requirement of the specification, how it is checked, and the result on eac
 | [Magnetometer](docs/traceability.md#magnetometer) | 44 | 23 | 23 | host requirement 20, code review 1 |
 | [Barometer](docs/traceability.md#barometer) | 41 | 28 | 28 | host requirement 13 |
 | [GPS](docs/traceability.md#gps) | 42 | 29 | 29 | host requirement 13 |
-| [Ray caster provider](docs/traceability.md#ray-caster-provider) | 18 | 16 | 16 | host requirement 2 |
+| [Ray caster provider](docs/traceability.md#ray-caster-provider) | 23 | 16 | 16 | host requirement 2, not offered 5 |
 
 Passed: tested requirements whose tests all passed on every platform. The reason for each requirement not tested here is in [docs/traceability.md](docs/traceability.md).
 

@@ -95,6 +95,8 @@ add_test(NAME no_physics_engine
          COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/binary/no_physics_engine.py ${HAKO_SENSOR_PRO_DIST})
 add_test(NAME no_build_paths
          COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/binary/no_build_paths.py ${HAKO_SENSOR_PRO_DIST})
+add_test(NAME exports
+         COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/binary/exports.py ${HAKO_SENSOR_PRO_DIST})
 
 # --- The sensor models behind the public interface ---
 foreach(name test_rangefinder test_lidar test_depth_camera test_rgb_camera
@@ -158,6 +160,21 @@ if(HAKO_MUJOCO_ROOT AND HAKO_MUJOCO_LIBRARY)
         set_property(TARGET hakoniwa_mujoco_sensors_mujoco APPEND PROPERTY
             INTERFACE_LINK_OPTIONS "-Wl,-rpath,${HAKO_MUJOCO_ROOT}")
     endif()
+    # The shared library, opened by its name as a host does, against the static libraries linked in.
+    get_filename_component(_mujoco_lib_dir "${HAKO_MUJOCO_LIBRARY}" DIRECTORY)
+    set(_implementation "${_lib}/hakoniwa_sensor_pro.so")
+    if(WIN32)
+        set(_implementation "${_lib}/hakoniwa_sensor_pro.dll")
+    endif()
+    add_executable(implementation_library_test ${_s}/test/implementation_library_test.cpp)
+    target_link_libraries(implementation_library_test PRIVATE
+        hakoniwa_mujoco_sensors_adapters hakoniwa_mujoco_sensors_mujoco hakoniwa_sensor_adapter_loader)
+    target_compile_definitions(implementation_library_test PRIVATE HAS_HOST_MODEL HAS_RAY_CASTER)
+    # The library carries no search path: the program supplies MuJoCo.
+    set_target_properties(implementation_library_test PROPERTIES BUILD_RPATH "${_mujoco_lib_dir}")
+    add_test(NAME implementation_library COMMAND implementation_library_test
+        "${_implementation}" "${CMAKE_CURRENT_SOURCE_DIR}/imu-gnss/sensors/config/imu-full.json")
+    set_tests_properties(implementation_library PROPERTIES ENVIRONMENT "LD_LIBRARY_PATH=${_mujoco_lib_dir}")
     find_package(OpenGL REQUIRED)
     find_package(glfw3 3.3 REQUIRED)
     add_library(hakoniwa_mujoco_sensors_renderer STATIC IMPORTED)
