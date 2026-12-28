@@ -11,6 +11,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pe
+
 EXPECTED = {
     "hakoniwa_mujoco_sensors_plugin": {"hako_external_sensor_plugin_v1"},
     "hakoniwa_sensor_pro": {"hako_sensor_adapter_implementation_hakoniwa", "hako_sensor_adapter_abi_hakoniwa",
@@ -25,9 +27,7 @@ def output(*command):
 def exports(library):
     system = platform.system()
     if system == "Windows":
-        # dumpbin /exports: "<ordinal> <hint> <RVA> <name>" lines
-        words = [line.split() for line in output("dumpbin", "/nologo", "/exports", library).splitlines()]
-        return {w[3] for w in words if len(w) >= 4 and w[0].isdigit() and len(w[2]) == 8}
+        return pe.exports(library)
     if system == "Darwin":
         return {line.split()[-1][1:] for line in output("nm", "-gU", library).splitlines() if line.split()}
     names = [line.split()[-1] for line in output("nm", "-D", "--defined-only", library).splitlines() if line.split()]
