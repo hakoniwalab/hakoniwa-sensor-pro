@@ -25,7 +25,6 @@ if(NOT _adapter_head STREQUAL _adapter_revision)
     message(FATAL_ERROR "hakoniwa-sensor-adapter at ${HAKONIWA_SENSOR_ADAPTER_ROOT} is ${_adapter_head}; "
                         "the binaries were built with ${_adapter_revision}")
 endif()
-add_subdirectory("${HAKONIWA_SENSOR_ADAPTER_ROOT}" sensor-adapter)
 
 include(FetchContent)
 find_package(nlohmann_json 3.11 QUIET)
@@ -34,7 +33,11 @@ if(NOT nlohmann_json_FOUND)
         URL https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz
         DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
     FetchContent_MakeAvailable(json)
+    # The interface looks for an installed nlohmann/json; without one it leaves out its loader, which the
+    # implementation_library test needs.
+    set(HAKONIWA_SENSOR_ADAPTER_NLOHMANN_JSON_INCLUDE_DIR "${json_SOURCE_DIR}/include" CACHE PATH "" FORCE)
 endif()
+add_subdirectory("${HAKONIWA_SENSOR_ADAPTER_ROOT}" sensor-adapter)
 find_package(GTest REQUIRED)
 include(GoogleTest)
 enable_testing()

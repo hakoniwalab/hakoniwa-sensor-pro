@@ -1,0 +1,2 @@
+# The copied tests and headers are compared byte for byte with their sources (tools/sync.py --check).
+* text=auto eol=lf

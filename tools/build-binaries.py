@@ -265,7 +265,10 @@ def main():
     platform_arguments = []
     if WINDOWS:
         dependencies = args.windows_dependencies or zig.build_dependencies(args.hakoniwa_prefix, ROOT / "build/windows")
-        platform_arguments = zig.cmake_arguments(args.hakoniwa_prefix, dependencies)
+        # -s: without it Zig writes the path of its temporary object files into the static libraries.
+        release = "-O3 -DNDEBUG -s"
+        platform_arguments = [*zig.cmake_arguments(args.hakoniwa_prefix, dependencies),
+                              f"-DCMAKE_C_FLAGS_RELEASE={release}", f"-DCMAKE_CXX_FLAGS_RELEASE={release}"]
     run(["cmake", "-S", exported["sensors-pro"], "-B", build / CMAKE_DIR, *platform_arguments,
          "-DCMAKE_BUILD_TYPE=Release",
          "-DCMAKE_SKIP_RPATH=ON",  # the host supplies the Hakoniwa, MuJoCo and GLFW libraries
