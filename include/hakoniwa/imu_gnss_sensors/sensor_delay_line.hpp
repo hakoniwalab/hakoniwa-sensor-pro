@@ -5,7 +5,7 @@
 #include <deque>
 #include <stdexcept>
 
-namespace hako::aircraft::impl {
+namespace hakoniwa::imu_gnss_sensors::model {
 
 /*
  * Sensor transport delay (sensor delay support).
@@ -66,4 +66,4 @@ private:
     T last_{};
 };
 
-}  // namespace hako::aircraft::impl
+}  // namespace hakoniwa::imu_gnss_sensors::model

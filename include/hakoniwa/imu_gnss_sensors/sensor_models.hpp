@@ -9,7 +9,7 @@
 #include <memory>
 #include <nlohmann/json_fwd.hpp>
 
-namespace hako::aircraft::impl
+namespace hakoniwa::imu_gnss_sensors::model
 {
 struct Vector3
 {
@@ -358,4 +358,4 @@ void announce_sensor_model_v2(const GyroModelConfig &, const AccelerationModelCo
                               const BarometricModelConfig &, const GpsModelConfig &, const std::string &, int);
 void announce_sensor_model_v2(const GyroModelConfig &, const AccelerationModelConfig &, const GeomagnetModelConfig &,
                               const BarometricModelConfig &, const std::string &, int);
-} // namespace hako::aircraft::impl
+} // namespace hakoniwa::imu_gnss_sensors::model

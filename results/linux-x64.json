@@ -1,21 +1,21 @@
 {
   "platform": "linux-x64",
-  "run": "2026-12-23 06:53 UTC",
-  "total": 317,
-  "passed": 317,
+  "run": "2026-12-28 06:30 UTC",
+  "total": 319,
+  "passed": 319,
   "failed": [],
   "ctest_exit": 0,
   "excluded": "",
   "binaries": {
-    "built": "2026-12-23T06:52:44Z",
+    "built": "2026-12-28T06:21:28Z",
     "sources": {
       "sensors-pro": {
         "repository": "hakoniwalab/hakoniwa-mujoco-sensors-pro",
-        "revision": "947611f90f6ad71cde74a6ebecf2bea797592fbb"
+        "revision": "16bda1f42d05642e51529bde0918b41353d46897"
       },
       "sensor-adapter": {
         "repository": "hakoniwalab/hakoniwa-sensor-adapter",
-        "revision": "be1940d6334b78531bcbdaa021fcde722c53d230"
+        "revision": "f91c1bc2e33c0e8328654413ab89adcc214e49b7"
       }
     },
     "toolchain": {
@@ -25,7 +25,7 @@
       "mujoco_library": "libmujoco.so.4.2.0",
       "mujoco_version": "4.2.0"
     },
-    "manifest_sha256": "e6496feb0534e4995748c4a61044a802b315630234a3ad30ed17585b8b8ef8f3"
+    "manifest_sha256": "da6acf30f4b458b72e85565d596951e3f7f0f1632fe2f7c7d914a3b0bbc74afe"
   },
   "by_sensor": {
     "Rangefinder": {
@@ -90,8 +90,8 @@
     },
     "Common": {
       "model": {
-        "total": 77,
-        "passed": 77
+        "total": 79,
+        "passed": 79
       },
       "mujoco": {
         "total": 16,
@@ -435,12 +435,14 @@
     "PluginSpec.T_PLG_I1_060_MountedRangefinderStepsInKnownGeometry": true,
     "no_physics_engine": true,
     "no_build_paths": true,
+    "exports": true,
     "rangefinder_adapter": true,
     "lidar_adapter": true,
     "depth_camera_adapter": true,
     "rgb_camera_adapter": true,
     "hakoniwa_imu_sensor_adapter": true,
     "hakoniwa_mag_baro_gps_sensor_adapters": true,
+    "implementation_library": true,
     "mujoco_rangefinder": true,
     "mujoco_lidar": true,
     "mujoco_depth_camera": true,

@@ -1,5 +1,5 @@
 {
-  "description": "How the requirements that no test in this repository names are checked. 'internal': by Hakoniwa Lab's internal tests (test IDs given), whose publication is in preparation. 'per-sensor': by each sensor's tests, as the test design states. 'review': by code review, recorded in docs/reviews.md. 'retired': no longer a requirement. 'none': no test yet. 'tested' with 'tests': the tests that check it. Used by tools/traceability.py.",
+  "description": "How the requirements that no test in this repository names are checked. 'internal': by Hakoniwa Lab's internal tests (test IDs given), whose publication is in preparation. 'per-sensor': by each sensor's tests, as the test design states. 'review': by code review, recorded in docs/reviews.md. 'retired': no longer a requirement. 'not-offered': an optional part of the interface that this implementation does not have. 'none': no test yet. 'tested' with 'tests': the tests that check it. Used by tools/traceability.py.",
   "notes": {
     "RIS-COM-050": {
       "status": "internal",
@@ -143,6 +143,26 @@
     "RCP-210": {
       "status": "host",
       "note": "Host rule: at most one provider per physics world (hakoniwa-robot-runtime's sensor registry)"
+    },
+    "RCP-300": {
+      "status": "not-offered",
+      "note": "Gazebo worlds; the ray caster of Sensor PRO is for MuJoCo worlds and refuses others (RCP-070)"
+    },
+    "RCP-310": {
+      "status": "not-offered",
+      "note": "Gazebo worlds; the ray caster of Sensor PRO is for MuJoCo worlds and refuses others (RCP-070)"
+    },
+    "RCP-320": {
+      "status": "not-offered",
+      "note": "Gazebo worlds; the ray caster of Sensor PRO is for MuJoCo worlds and refuses others (RCP-070)"
+    },
+    "RCP-330": {
+      "status": "not-offered",
+      "note": "Gazebo worlds; the ray caster of Sensor PRO is for MuJoCo worlds and refuses others (RCP-070)"
+    },
+    "RCP-340": {
+      "status": "not-offered",
+      "note": "Gazebo worlds; the ray caster of Sensor PRO is for MuJoCo worlds and refuses others (RCP-070)"
     }
   }
 }

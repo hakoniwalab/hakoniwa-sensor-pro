@@ -8,6 +8,8 @@ The binary files of hakoniwa-sensor-pro contain the following third-party compon
 | [stb](https://github.com/nothings/stb) (`stb_image_write.h`) | 003501f6 | external sensor plugin (JPEG output) | MIT or public domain (Unlicense), at your choice |
 | [LodePNG](https://github.com/lvandeve/lodepng) | e584a849 | external sensor plugin (PNG output) | zlib |
 
+The Windows binaries also contain parts of the C and C++ run-time libraries of [Zig](https://ziglang.org), the compiler they are built with: mingw-w64, libc++, libc++abi, libunwind and Zig's own. Their license texts are in `licenses/` of the Windows archive.
+
 The binaries also use, without containing it, [MuJoCo](https://github.com/google-deepmind/mujoco) (Apache License 2.0), which the user obtains separately (version in `MUJOCO_VERSION.txt`), and the Hakoniwa core libraries and GLFW supplied by the host.
 
 ## nlohmann/json

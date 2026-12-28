@@ -4,7 +4,7 @@
 [RIS-COM-030] [FTS-ADP-010] [JNT-ADP-010]
 
 Checks the released binary set, not the sources:
-1. The sensor-model libraries reference no MuJoCo, OpenGL or GLFW symbol (`nm -u`; Windows `dumpbin /symbols`).
+1. The sensor-model libraries reference no MuJoCo, OpenGL or GLFW symbol (`nm -u`; Windows: tests/binary/pe.py).
 2. The public headers of the sensor models include no MuJoCo, OpenGL or GLFW header.
 The MuJoCo parts (ray caster, image renderer) and the plugin are separate libraries and are
 not checked here: they are the host side that gives the models the world.
@@ -16,8 +16,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pe
+
 WINDOWS = sys.platform == "win32"
-MODEL_LIBRARIES = [f"{name}.lib" if WINDOWS else f"lib{name}.a"
+MODEL_LIBRARIES = [f"lib{name}.a"
                    for name in ("hakoniwa_mujoco_sensors_adapters", "hakoniwa_imu_gnss_sensor_adapters",
                                 "hakoniwa_imu_gnss_sensor_models")]
 MODEL_HEADERS = ["rangefinder_sensor_adapter.hpp", "lidar_sensor_adapter.hpp",
@@ -30,11 +32,7 @@ HEADER = re.compile(r'#\s*include\s*[<"](mujoco/|GL/|OpenGL/|GLFW/)')
 
 def undefined_symbols(library):
     if WINDOWS:
-        # dumpbin /symbols: "... UNDEF  notype ()    External     | name"
-        out = subprocess.run(["dumpbin", "/nologo", "/symbols", str(library)], check=True,
-                             capture_output=True, text=True).stdout
-        return [line.split("|", 1)[1].split()[0] for line in out.splitlines()
-                if " UNDEF " in line and "External" in line and "|" in line]
+        return pe.undefined_symbols(library)
     out = subprocess.run(["nm", "-u", str(library)], check=True, capture_output=True, text=True).stdout
     return [line.split()[-1] for line in out.splitlines() if line.split()]
 

@@ -21,6 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import traceability  # noqa: E402
+import zig  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 WINDOWS = sys.platform == "win32"
@@ -156,6 +157,7 @@ def main():
                     "for example the renderer tests on a machine without a display")
     ap.add_argument("--hakoniwa-prefix", help="Hakoniwa core install prefix: adds the external plugin tests "
                     "(with --mujoco-root)")
+    ap.add_argument("--windows-dependencies", help="Windows: GLFW and GoogleTest built with Zig (default: built here)")
     ap.add_argument("--update-repository", action="store_true",
                     help="maintainers: write results/<platform>.json, docs/traceability.md and the README status "
                          "(default: write them under build/tests-<platform>/report/ only)")
@@ -177,8 +179,13 @@ def main():
     print(f"binary set {dist}: every file matches MANIFEST.json (sha256 {manifest_sha256})")
 
     build = ROOT / "build" / f"tests-{manifest['platform']}"
-    # Windows: Ninja (single configuration) in the MSVC x64 environment, Release like the binary set.
-    run(["cmake", "-S", ROOT / "tests", "-B", build, *(["-G", "Ninja"] if WINDOWS else []),
+    if WINDOWS:
+        # The static libraries are linked, so the tests are built with the same compiler as the binary set.
+        if not args.hakoniwa_prefix:
+            sys.exit("on Windows give --hakoniwa-prefix: a Hakoniwa core built with Zig (it has the compiler settings)")
+        dependencies = args.windows_dependencies or zig.build_dependencies(args.hakoniwa_prefix, ROOT / "build/windows")
+        extra += zig.cmake_arguments(args.hakoniwa_prefix, dependencies)
+    run(["cmake", "-S", ROOT / "tests", "-B", build,
          "-DCMAKE_BUILD_TYPE=Release", f"-DHAKO_SENSOR_PRO_DIST={dist}", *extra])
     run(["cmake", "--build", build, "-j8"])
     junit = build / "results.xml"

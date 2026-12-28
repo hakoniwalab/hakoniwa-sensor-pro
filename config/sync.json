@@ -143,6 +143,11 @@
     },
     {
       "source": "sensors-pro",
+      "from": "test/implementation_library_test.cpp",
+      "to": "tests/sensors/test/implementation_library_test.cpp"
+    },
+    {
+      "source": "sensors-pro",
       "from": "test/test_mujoco_mount.cpp",
       "to": "tests/sensors/test/test_mujoco_mount.cpp"
     },

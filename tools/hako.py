@@ -11,8 +11,8 @@ test       the release tests against that binary set (tools/run-tests.py); --upd
            results/<platform>.json, docs/traceability.md and the README status (maintainers)
 install    copy the binary set to <install-dir>/share/hakoniwa-sensor-pro/dist/<platform> and name it in
            <install-dir>/share/hakoniwa-sensor-pro/installed.json
-smoke      load the installed external sensor plugin and find its entry, with the Hakoniwa core,
-           MuJoCo and GLFW found by name as a host would
+smoke      load the installed shared libraries (the external sensor plugin and the implementation) and
+           find their entries, with the Hakoniwa core, MuJoCo and GLFW found by name as a host would
 package    (extension) the release archive of the installed binary set, in
            <install-dir>/share/hakoniwa-sensor-pro/release/ (tools/package.py; needs a passed test record)
 
@@ -41,9 +41,13 @@ import tempfile
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import zig  # noqa: E402
 WINDOWS = sys.platform == "win32"
 PLUGIN = "hakoniwa_mujoco_sensors_plugin.dll" if WINDOWS else "hakoniwa_mujoco_sensors_plugin.so"
 PLUGIN_ENTRY = "hako_external_sensor_plugin_v1"
+IMPLEMENTATION = "hakoniwa_sensor_pro.dll" if WINDOWS else "hakoniwa_sensor_pro.so"
+IMPLEMENTATION_ENTRY = "hako_sensor_adapter_implementation_hakoniwa"
 
 
 class HakoError(RuntimeError):
@@ -140,6 +144,11 @@ def recorded(s: dict) -> dict:
     return data
 
 
+def windows_dependencies(s: dict) -> Path:
+    """GLFW and GoogleTest, built with Zig by configure (tools/zig.py)."""
+    return s["build_dir"] / "w/install"
+
+
 def binaries_dir(s: dict) -> Path:
     # Windows: a short name, for its path length limit (tools/build-binaries.py).
     return s["build_dir"] / ("b" if WINDOWS else "binaries")
@@ -164,10 +173,10 @@ def doctor(s: dict) -> int:
         print(f"[{'OK' if ok else 'NG'}] {label}: {detail}")
         problems += 0 if ok else 1
 
-    for tool in ("cmake", "git"):
+    for tool in ("cmake", "git", *(("ninja",) if WINDOWS else ())):
         found = shutil.which(tool)
         report(bool(found), tool, found or "not found on PATH")
-    compiler = shutil.which("cl" if WINDOWS else "c++")
+    compiler = shutil.which("zig" if WINDOWS else "c++")
     report(bool(compiler), "C++ compiler", compiler or "not found on PATH")
     for name, src in sources().items():
         checkout = (ROOT / src["checkout"]).resolve()
@@ -191,8 +200,11 @@ def doctor(s: dict) -> int:
            else f"no assets library under {prefix}/lib" if prefix
            else "give --hakoniwa-prefix or HAKONIWA_FOUNDATION_INSTALL")
     if WINDOWS:
+        found = bool(prefix) and (prefix / zig.TOOLCHAIN_FILE).is_file()
+        report(found, "Zig settings of the Hakoniwa core", str(prefix / zig.TOOLCHAIN_FILE) if found
+               else f"no {zig.TOOLCHAIN_FILE.as_posix()} in the Hakoniwa install: build it with Zig "
+                    "(Business Pack: tools/foundation.py toolchain --zig)")
         from importlib import import_module
-        sys.path.insert(0, str(ROOT / "tools"))
         binaries = import_module("build-binaries")
         length, path = binaries.longest_build_path(binaries_dir(s), sources())
         report(length <= binaries.MAX_PATH, "path length",
@@ -253,6 +265,8 @@ def configure(s: dict) -> int:
         raise HakoError("doctor found blocking problems")
     if mujoco_library(s) is None:
         fetch_mujoco(s)
+    if WINDOWS:
+        zig.build_dependencies(s["hakoniwa_prefix"], windows_dependencies(s).parent)
     s["build_dir"].mkdir(parents=True, exist_ok=True)
     record = {"platform": s["platform"], "install_dir": str(s["install_dir"]),
               "hakoniwa_prefix": str(s["hakoniwa_prefix"]), "mujoco_root": str(mujoco_root(s)),
@@ -276,7 +290,8 @@ def build(s: dict) -> int:
         raise HakoError("config/sources.json changed after configure; run configure again")
     run([sys.executable, ROOT / "tools/build-binaries.py", "--hakoniwa-prefix", r["hakoniwa_prefix"],
          "--mujoco-root", r["mujoco_root"], "--mujoco-library", r["mujoco_library"],
-         "--build-dir", binaries_dir(s), "--dist-dir", s["build_dir"] / "dist"])
+         "--build-dir", binaries_dir(s), "--dist-dir", s["build_dir"] / "dist",
+         *(["--windows-dependencies", windows_dependencies(s)] if WINDOWS else [])])
     return 0
 
 
@@ -284,6 +299,8 @@ def test(s: dict, args: argparse.Namespace) -> int:
     r = recorded(s)
     command = [sys.executable, ROOT / "tools/run-tests.py", "--dist", dist(s), "--mujoco-root", r["mujoco_root"],
                "--mujoco-library", r["mujoco_library"], "--hakoniwa-prefix", r["hakoniwa_prefix"]]
+    if WINDOWS:
+        command += ["--windows-dependencies", windows_dependencies(s)]
     if args.exclude:
         command += ["--exclude", args.exclude]
     if args.update_repository:
@@ -320,9 +337,7 @@ def library_environment(s: dict) -> dict[str, str]:
     root = mujoco_root(s)
     dirs = [str(s["hakoniwa_prefix"] / ("bin" if WINDOWS else "lib")), str(root / ("bin" if WINDOWS else "lib"))]
     if WINDOWS:
-        # GLFW: the bin/ of the host's package prefixes (for example vcpkg's installed/x64-windows).
-        dirs += [str(Path(p) / "bin") for p in env.get("CMAKE_PREFIX_PATH", "").split(os.pathsep)
-                 if p and (Path(p) / "bin").is_dir()]
+        dirs.append(str(windows_dependencies(s) / "bin"))
     if platform.system() == "Darwin":
         dirs.append(str(root))
         brew = shutil.which("brew")
@@ -337,15 +352,15 @@ def library_environment(s: dict) -> dict[str, str]:
 
 def smoke(s: dict) -> int:
     recorded(s)
-    plugin = installed(s) / "lib" / PLUGIN
-    if not plugin.is_file():
-        raise HakoError(f"{plugin} is missing; run install first")
-    # Windows: winmode=0 lets LoadLibrary find the plugin's DLLs on PATH, as a host's would.
+    # Windows: winmode=0 lets LoadLibrary find a library's DLLs on PATH, as a host's would.
     load = "ctypes.CDLL(sys.argv[1], winmode=0)" if WINDOWS else "ctypes.CDLL(sys.argv[1])"
-    code = (f"import ctypes, sys; lib = {load}; "
-            f"getattr(lib, '{PLUGIN_ENTRY}'); print('loaded', sys.argv[1])")
-    run([sys.executable, "-c", code, plugin], env=library_environment(s))
-    print(f"[OK] the plugin loads and exports {PLUGIN_ENTRY}")
+    for name, entry in ((PLUGIN, PLUGIN_ENTRY), (IMPLEMENTATION, IMPLEMENTATION_ENTRY)):
+        library = installed(s) / "lib" / name
+        if not library.is_file():
+            raise HakoError(f"{library} is missing; run install first")
+        code = f"import ctypes, sys; lib = {load}; getattr(lib, '{entry}'); print('loaded', sys.argv[1])"
+        run([sys.executable, "-c", code, library], env=library_environment(s))
+        print(f"[OK] {name} loads and exports {entry}")
     return 0
 
 

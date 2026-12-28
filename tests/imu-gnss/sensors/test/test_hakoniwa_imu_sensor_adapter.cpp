@@ -14,7 +14,7 @@
 #include "hakoniwa/imu_gnss_sensors/sensor_models.hpp"
 
 namespace sa = hakoniwa::sensor_adapter;
-namespace model = hako::aircraft::impl;
+namespace model = hakoniwa::imu_gnss_sensors::model;
 using hakoniwa::imu_gnss_sensors::create_hakoniwa_imu_sensor_adapter;
 
 namespace {

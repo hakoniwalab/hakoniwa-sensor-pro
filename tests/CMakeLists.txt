@@ -25,7 +25,6 @@ if(NOT _adapter_head STREQUAL _adapter_revision)
     message(FATAL_ERROR "hakoniwa-sensor-adapter at ${HAKONIWA_SENSOR_ADAPTER_ROOT} is ${_adapter_head}; "
                         "the binaries were built with ${_adapter_revision}")
 endif()
-add_subdirectory("${HAKONIWA_SENSOR_ADAPTER_ROOT}" sensor-adapter)
 
 include(FetchContent)
 find_package(nlohmann_json 3.11 QUIET)
@@ -34,7 +33,11 @@ if(NOT nlohmann_json_FOUND)
         URL https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz
         DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
     FetchContent_MakeAvailable(json)
+    # The interface looks for an installed nlohmann/json; without one it leaves out its loader, which the
+    # implementation_library test needs.
+    set(HAKONIWA_SENSOR_ADAPTER_NLOHMANN_JSON_INCLUDE_DIR "${json_SOURCE_DIR}/include" CACHE PATH "" FORCE)
 endif()
+add_subdirectory("${HAKONIWA_SENSOR_ADAPTER_ROOT}" sensor-adapter)
 find_package(GTest REQUIRED)
 include(GoogleTest)
 enable_testing()
@@ -51,26 +54,22 @@ set(HAKO_TEST_DISCOVERY_TIMEOUT 60)
 # The binaries. The IMU, magnetometer, barometer and GPS models are in their own two
 # libraries, which the adapters library needs.
 set(_lib "${HAKO_SENSOR_PRO_DIST}/lib")
+set(_shared ".so")
 if(WIN32)
-    set(_a "")             # <name>.lib, hakoniwa_mujoco_sensors_plugin.dll
-    set(_a_suffix ".lib")
-    set(_plugin "${_lib}/hakoniwa_mujoco_sensors_plugin.dll")
-else()
-    set(_a "lib")          # lib<name>.a, hakoniwa_mujoco_sensors_plugin.so
-    set(_a_suffix ".a")
-    set(_plugin "${_lib}/hakoniwa_mujoco_sensors_plugin.so")
+    set(_shared ".dll")
 endif()
+set(_plugin "${_lib}/hakoniwa_mujoco_sensors_plugin${_shared}")
 add_library(hakoniwa_imu_gnss_sensor_models STATIC IMPORTED)
 set_target_properties(hakoniwa_imu_gnss_sensor_models PROPERTIES
-    IMPORTED_LOCATION "${_lib}/${_a}hakoniwa_imu_gnss_sensor_models${_a_suffix}"
+    IMPORTED_LOCATION "${_lib}/libhakoniwa_imu_gnss_sensor_models.a"
     INTERFACE_LINK_LIBRARIES nlohmann_json::nlohmann_json)
 add_library(hakoniwa_imu_gnss_sensor_adapters STATIC IMPORTED)
 set_target_properties(hakoniwa_imu_gnss_sensor_adapters PROPERTIES
-    IMPORTED_LOCATION "${_lib}/${_a}hakoniwa_imu_gnss_sensor_adapters${_a_suffix}"
+    IMPORTED_LOCATION "${_lib}/libhakoniwa_imu_gnss_sensor_adapters.a"
     INTERFACE_LINK_LIBRARIES "hakoniwa_sensor_adapter;hakoniwa_imu_gnss_sensor_models")
 add_library(hakoniwa_mujoco_sensors_adapters STATIC IMPORTED)
 set_target_properties(hakoniwa_mujoco_sensors_adapters PROPERTIES
-    IMPORTED_LOCATION "${_lib}/${_a}hakoniwa_mujoco_sensors_adapters${_a_suffix}"
+    IMPORTED_LOCATION "${_lib}/libhakoniwa_mujoco_sensors_adapters.a"
     INTERFACE_INCLUDE_DIRECTORIES "${HAKO_SENSOR_PRO_DIST}/include"
     INTERFACE_LINK_LIBRARIES "hakoniwa_imu_gnss_sensor_adapters;hakoniwa_sensor_adapter;nlohmann_json::nlohmann_json")
 
@@ -95,6 +94,8 @@ add_test(NAME no_physics_engine
          COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/binary/no_physics_engine.py ${HAKO_SENSOR_PRO_DIST})
 add_test(NAME no_build_paths
          COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/binary/no_build_paths.py ${HAKO_SENSOR_PRO_DIST})
+add_test(NAME exports
+         COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/binary/exports.py ${HAKO_SENSOR_PRO_DIST})
 
 # --- The sensor models behind the public interface ---
 foreach(name test_rangefinder test_lidar test_depth_camera test_rgb_camera
@@ -151,18 +152,30 @@ set(HAKO_MUJOCO_LIBRARY "" CACHE FILEPATH "MuJoCo library")
 if(HAKO_MUJOCO_ROOT AND HAKO_MUJOCO_LIBRARY)
     add_library(hakoniwa_mujoco_sensors_mujoco STATIC IMPORTED)
     set_target_properties(hakoniwa_mujoco_sensors_mujoco PROPERTIES
-        IMPORTED_LOCATION "${_lib}/${_a}hakoniwa_mujoco_sensors_mujoco${_a_suffix}"
+        IMPORTED_LOCATION "${_lib}/libhakoniwa_mujoco_sensors_mujoco.a"
         INTERFACE_INCLUDE_DIRECTORIES "${HAKO_SENSOR_PRO_DIST}/include;${HAKO_MUJOCO_ROOT}/include"
         INTERFACE_LINK_LIBRARIES "hakoniwa_sensor_adapter;${HAKO_MUJOCO_LIBRARY}")
     if(APPLE)
         set_property(TARGET hakoniwa_mujoco_sensors_mujoco APPEND PROPERTY
             INTERFACE_LINK_OPTIONS "-Wl,-rpath,${HAKO_MUJOCO_ROOT}")
     endif()
+    # The shared library, opened by its name as a host does, against the static libraries linked in.
+    get_filename_component(_mujoco_lib_dir "${HAKO_MUJOCO_LIBRARY}" DIRECTORY)
+    set(_implementation "${_lib}/hakoniwa_sensor_pro${_shared}")
+    add_executable(implementation_library_test ${_s}/test/implementation_library_test.cpp)
+    target_link_libraries(implementation_library_test PRIVATE
+        hakoniwa_mujoco_sensors_adapters hakoniwa_mujoco_sensors_mujoco hakoniwa_sensor_adapter_loader)
+    target_compile_definitions(implementation_library_test PRIVATE HAS_HOST_MODEL HAS_RAY_CASTER)
+    # The library carries no search path: the program supplies MuJoCo.
+    set_target_properties(implementation_library_test PROPERTIES BUILD_RPATH "${_mujoco_lib_dir}")
+    add_test(NAME implementation_library COMMAND implementation_library_test
+        "${_implementation}" "${CMAKE_CURRENT_SOURCE_DIR}/imu-gnss/sensors/config/imu-full.json")
+    set_tests_properties(implementation_library PROPERTIES ENVIRONMENT "LD_LIBRARY_PATH=${_mujoco_lib_dir}")
     find_package(OpenGL REQUIRED)
     find_package(glfw3 3.3 REQUIRED)
     add_library(hakoniwa_mujoco_sensors_renderer STATIC IMPORTED)
     set_target_properties(hakoniwa_mujoco_sensors_renderer PROPERTIES
-        IMPORTED_LOCATION "${_lib}/${_a}hakoniwa_mujoco_sensors_renderer${_a_suffix}"
+        IMPORTED_LOCATION "${_lib}/libhakoniwa_mujoco_sensors_renderer.a"
         INTERFACE_LINK_LIBRARIES "hakoniwa_mujoco_sensors_mujoco;OpenGL::GL;glfw")
 
     sensor_gtest(test_mujoco_ray_caster hakoniwa_mujoco_sensors_mujoco)
@@ -221,6 +234,10 @@ if(WIN32 AND HAKO_MUJOCO_ROOT AND HAKO_MUJOCO_LIBRARY)
         get_target_property(_type ${_target} TYPE)
         if(_type STREQUAL "EXECUTABLE")
             set(_dlls "${HAKO_MUJOCO_ROOT}/bin/mujoco.dll")
+            if(HAKONIWA_INSTALL_PREFIX)
+                # For the external sensor plugin.
+                list(APPEND _dlls "${HAKONIWA_INSTALL_PREFIX}/bin/assets.dll" "${HAKONIWA_INSTALL_PREFIX}/bin/hako.dll")
+            endif()
             if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.21)
                 list(APPEND _dlls "$<TARGET_RUNTIME_DLLS:${_target}>")
             endif()
