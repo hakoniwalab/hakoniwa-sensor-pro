@@ -1,21 +1,21 @@
 {
   "platform": "linux-x64",
-  "run": "2026-12-28 06:30 UTC",
-  "total": 319,
-  "passed": 319,
+  "run": "2026-12-28 09:55 UTC",
+  "total": 329,
+  "passed": 329,
   "failed": [],
   "ctest_exit": 0,
   "excluded": "",
   "binaries": {
-    "built": "2026-12-28T06:21:28Z",
+    "built": "2026-12-28T09:52:43Z",
     "sources": {
       "sensors-pro": {
         "repository": "hakoniwalab/hakoniwa-mujoco-sensors-pro",
-        "revision": "16bda1f42d05642e51529bde0918b41353d46897"
+        "revision": "0d07b7dca9a379946a3032afaff01b97c54e5748"
       },
       "sensor-adapter": {
         "repository": "hakoniwalab/hakoniwa-sensor-adapter",
-        "revision": "f91c1bc2e33c0e8328654413ab89adcc214e49b7"
+        "revision": "5404d9e44803f61bb9daf8bb110a2ab204827150"
       }
     },
     "toolchain": {
@@ -25,7 +25,7 @@
       "mujoco_library": "libmujoco.so.4.2.0",
       "mujoco_version": "4.2.0"
     },
-    "manifest_sha256": "da6acf30f4b458b72e85565d596951e3f7f0f1632fe2f7c7d914a3b0bbc74afe"
+    "manifest_sha256": "6ec0f404ed3594972978fbf314ffde8606f235daf2cd914004b326243a119bed"
   },
   "by_sensor": {
     "Rangefinder": {
@@ -86,6 +86,12 @@
       "mujoco": {
         "total": 2,
         "passed": 2
+      }
+    },
+    "Touch": {
+      "model": {
+        "total": 10,
+        "passed": 10
       }
     },
     "Common": {
@@ -246,6 +252,16 @@
     "JointSensor.SeedsAndReset": true,
     "JointSensor.ConfigErrors": true,
     "JointSensor.CapabilitiesAndExamples": true,
+    "TouchSensor.TravelPressesAndReleasesAtTheThresholds": true,
+    "TouchSensor.ForceIsReportedAndReleaseDefaultsToPress": true,
+    "TouchSensor.SamplesOnThePeriodAndHoldsInBetween": true,
+    "TouchSensor.PeriodIsAtLeastOneStep": true,
+    "TouchSensor.ErrorsLeaveTheStateUnchanged": true,
+    "TouchSensor.ResetReturnsToTheStateAtCreation": true,
+    "TouchSensor.LogsTheTruthAndThePressAtTheLastSample": true,
+    "TouchSensor.RefusesATruthTheHostDoesNotProvide": true,
+    "TouchSensor.RefusesWrongDefinitions": true,
+    "TouchSensor.Capabilities": true,
     "ImplementationDescriptor.EntryPointNamesTheImplementation": true,
     "ImplementationDescriptor.ProvidesEveryAdapterOfThisLibraryAndNothingElse": true,
     "ImplementationDescriptor.CreatesTheJointAdapterAndReportsFailures": true,

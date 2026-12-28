@@ -154,15 +154,16 @@ The result of the last run on each platform, by sensor and stage (written by `to
 
 ### linux-x64
 
-- Run: 2026-12-28 06:30 UTC — 319 of 319 tests passed
-- Binary set built 2026-12-28T06:21:28Z from implementation `16bda1f4`, interface (hakoniwa-sensor-adapter) `f91c1bc2`
+- Run: 2026-12-28 09:55 UTC — 329 of 329 tests passed
+- Binary set built 2026-12-28T09:52:43Z from implementation `0d07b7dc`, interface (hakoniwa-sensor-adapter) `5404d9e4`
 - Toolchain: c++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
-- Binary set: MANIFEST.json sha256 `da6acf30f4b458b72e85565d596951e3f7f0f1632fe2f7c7d914a3b0bbc74afe` (every file checked against it before the run)
+- Binary set: MANIFEST.json sha256 `6ec0f404ed3594972978fbf314ffde8606f235daf2cd914004b326243a119bed` (every file checked against it before the run)
 
 | Sensor | Sensor model | On a MuJoCo model | External plugin |
 |---|---|---|---|
 | Joint | 18 / 18 | 2 / 2 | — |
 | Force-torque | 70 / 70 | 5 / 5 | — |
+| Touch | 10 / 10 | — | — |
 | IMU | 34 / 34 | — | — |
 | Magnetometer | 7 / 7 | — | — |
 | Barometer | 17 / 17 | — | — |
@@ -201,15 +202,16 @@ Passed / run. Common: the implementation descriptor, the MuJoCo ray caster and i
 
 ### windows-x64
 
-- Run: 2026-12-28 07:18 UTC — 319 of 319 tests passed
-- Binary set built 2026-12-28T07:16:18Z from implementation `16bda1f4`, interface (hakoniwa-sensor-adapter) `f91c1bc2`
+- Run: 2026-12-28 09:57 UTC — 329 of 329 tests passed
+- Binary set built 2026-12-28T09:55:03Z from implementation `0d07b7dc`, interface (hakoniwa-sensor-adapter) `5404d9e4`
 - Toolchain: Zig 0.17.1 (x86_64-windows-gnu, libc++)
-- Binary set: MANIFEST.json sha256 `e90225f72f3d4a11b43c1ec51f636197e163675780adacc4513fe9a5e43931b3` (every file checked against it before the run)
+- Binary set: MANIFEST.json sha256 `2bafc13a6bbaf2b6c781cd72c710eb7a5833027bf22cb99d3d125f579bfcb161` (every file checked against it before the run)
 
 | Sensor | Sensor model | On a MuJoCo model | External plugin |
 |---|---|---|---|
 | Joint | 18 / 18 | 2 / 2 | — |
 | Force-torque | 70 / 70 | 5 / 5 | — |
+| Touch | 10 / 10 | — | — |
 | IMU | 34 / 34 | — | — |
 | Magnetometer | 7 / 7 | — | — |
 | Barometer | 17 / 17 | — | — |
@@ -240,7 +242,7 @@ Every requirement of the specification, how it is checked, and the result on eac
 | [Force-torque sensor](docs/traceability.md#force-torque-sensor) | 33 | 33 | 33 | — |
 | [Force-torque vibration (host model)](docs/traceability.md#force-torque-vibration-host-model) | 42 | 42 | 42 | — |
 | [Joint sensor](docs/traceability.md#joint-sensor) | 27 | 27 | 27 | — |
-| [Touch sensor](docs/traceability.md#touch-sensor) | 12 | 12 | 0 | — |
+| [Touch sensor](docs/traceability.md#touch-sensor) | 12 | 12 | 12 | — |
 | [IMU, magnetometer, barometer and GNSS: common](docs/traceability.md#imu-magnetometer-barometer-and-gnss:-common) | 74 | 29 | 29 | retired 1, host requirement 29, checked by each sensor's tests 8, Hakoniwa Lab internal test 6, code review 1 |
 | [Gyroscope](docs/traceability.md#gyroscope) | 25 | 20 | 20 | host requirement 4, code review 1 |
 | [Accelerometer](docs/traceability.md#accelerometer) | 41 | 25 | 25 | host requirement 15, code review 1 |
