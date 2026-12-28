@@ -167,10 +167,10 @@ Passed / run. Common: the implementation descriptor, the MuJoCo ray caster and i
 
 ### macos-arm64
 
-- Run: 2026-12-23 06:48 UTC — 317 of 317 tests passed
-- Binary set built 2026-12-23T06:47:59Z from implementation `947611f9`, interface (hakoniwa-sensor-adapter) `be1940d6`
+- Run: 2026-12-28 04:44 UTC — 319 of 319 tests passed
+- Binary set built 2026-12-28T04:43:29Z from implementation `16bda1f4`, interface (hakoniwa-sensor-adapter) `f91c1bc2`
 - Toolchain: Apple clang version 21.0.0 (clang-2100.4.1.1)
-- Binary set: MANIFEST.json sha256 `f1353fccb1ee0fe863fa6ef2f5b66e2bf8e12aeef213f13f016547a65a750cb0` (every file checked against it before the run)
+- Binary set: MANIFEST.json sha256 `cc6295631b9a1a61a7b8328415d25b8633f3ef932c1f2ceea8257e544a4d9924` (every file checked against it before the run)
 
 | Sensor | Sensor model | On a MuJoCo model | External plugin |
 |---|---|---|---|
@@ -184,7 +184,7 @@ Passed / run. Common: the implementation descriptor, the MuJoCo ray caster and i
 | Rangefinder | 8 / 8 | 2 / 2 | — |
 | Depth camera | 9 / 9 | 4 / 4 | — |
 | RGB camera | 10 / 10 | 1 / 1 | — |
-| Common | 77 / 77 | 16 / 16 | 6 / 6 |
+| Common | 79 / 79 | 16 / 16 | 6 / 6 |
 
 Passed / run. Common: the implementation descriptor, the MuJoCo ray caster and image renderer, and mounting.
 
