@@ -48,8 +48,15 @@ Each [release](https://github.com/hakoniwalab/hakoniwa-sensor-pro/releases) has 
 |---|---|---|---|
 | macOS, Apple silicon | `macos-arm64` | macOS 27.2 | Apple clang 21 |
 | Ubuntu, x86-64 (also under WSL2 on Windows) | `linux-x64` | Ubuntu 24.04 | GCC 13 |
+| Windows, x86-64 | `windows-x64` | Windows 11 | [Zig](https://ziglang.org) 0.17.1 (`x86_64-windows-gnu`, libc++) |
 
-Windows binaries are not provided, and the `windows-x64` archives of past releases have been withdrawn. On Windows, use the `linux-x64` archive in Ubuntu 24.04 on WSL2.
+On Windows (from 1.2.0; the `windows-x64` archives of earlier releases have been withdrawn):
+
+- The shared libraries are named `.dll` instead of `.so`; the static libraries are `lib*.a` as on the other platforms.
+- The static libraries are for programs built with Zig. They cannot be linked with those of Visual Studio or GCC.
+- `hakoniwa_sensor_pro.dll` is for hosts built with Zig too: the loader refuses it in a host built with another C++ standard library.
+- The plugin needs a Hakoniwa core whose libraries are DLLs (`assets.dll`, `hako.dll`; tested with one built with Zig), `mujoco.dll` and `glfw3.dll`, beside the program or on `PATH`. `mujoco.dll` needs the Microsoft Visual C++ Redistributable.
+- The release tests load the plugin and run its sensors. Writing PDUs from it into a running Hakoniwa simulation has not been checked on Windows.
 
 The libraries are C++17. A host also needs, for the MuJoCo parts, the MuJoCo version below, and for the image renderer (RGB and rendered depth cameras) OpenGL and GLFW 3.3 or later.
 
@@ -101,7 +108,7 @@ The contract a host can rely on is the interface. A host that calls these header
 
 LiDAR, rangefinders and ray-cast depth cameras cast their rays through the host's ray caster. `libhakoniwa_mujoco_sensors_mujoco.a` has a faster one for MuJoCo worlds, offered through the interface's ray caster provider ([ray-caster-provider.md](https://github.com/hakoniwalab/hakoniwa-sensor-adapter/blob/main/docs/spec/ray-caster-provider.md), `RCP-*`, provider version 2): entry `HAKO_RAY_CASTER_PROVIDER_ENTRY(hakoniwa)`. It walks a bounding volume hierarchy of the world shared by all the sensors of the world and casts on several threads; the hits are those of MuJoCo's own `mj_ray` (hit or miss, the geom, the normal; distances within 1e-12 m). The number of threads is set per world (`RayCastWorldSetup::threads`, 0 = the host's CPU count; hakoniwa-robot-runtime: `sensors.ray_cast.threads`), and the environment variable `HAKO_RAY_CAST_THREADS` takes precedence. Threads change only the speed, never the values.
 
-| | macOS arm64 | Linux x64 |
+| | macOS arm64 | Linux x64, Windows x64 |
 |---|---|---|
 | Fast ray casting (hierarchy, threads) | yes | yes |
 | Fast path for meshes and height fields | yes | yes |
@@ -133,7 +140,7 @@ The IMU, magnetometer, barometer and GNSS tests use the model classes directly, 
 How to run them: [docs/running-tests.md](docs/running-tests.md). In short, with the release archive extracted beside this repository:
 
 ```bash
-python3 tools/run-tests.py --dist ../hakoniwa-sensor-pro-1.1.0-macos-arm64 --mujoco-root ../mujoco-$(cat MUJOCO_VERSION.txt)
+python3 tools/run-tests.py --dist ../hakoniwa-sensor-pro-1.2.0-macos-arm64 --mujoco-root ../mujoco-$(cat MUJOCO_VERSION.txt)
 ```
 
 ### Test status
@@ -144,10 +151,10 @@ The result of the last run on each platform, by sensor and stage (written by `to
 
 ### linux-x64
 
-- Run: 2026-12-23 06:53 UTC — 317 of 317 tests passed
-- Binary set built 2026-12-23T06:52:44Z from implementation `947611f9`, interface (hakoniwa-sensor-adapter) `be1940d6`
+- Run: 2026-12-28 06:30 UTC — 319 of 319 tests passed
+- Binary set built 2026-12-28T06:21:28Z from implementation `16bda1f4`, interface (hakoniwa-sensor-adapter) `f91c1bc2`
 - Toolchain: c++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
-- Binary set: MANIFEST.json sha256 `e6496feb0534e4995748c4a61044a802b315630234a3ad30ed17585b8b8ef8f3` (every file checked against it before the run)
+- Binary set: MANIFEST.json sha256 `da6acf30f4b458b72e85565d596951e3f7f0f1632fe2f7c7d914a3b0bbc74afe` (every file checked against it before the run)
 
 | Sensor | Sensor model | On a MuJoCo model | External plugin |
 |---|---|---|---|
@@ -161,7 +168,7 @@ The result of the last run on each platform, by sensor and stage (written by `to
 | Rangefinder | 8 / 8 | 2 / 2 | — |
 | Depth camera | 9 / 9 | 4 / 4 | — |
 | RGB camera | 10 / 10 | 1 / 1 | — |
-| Common | 77 / 77 | 16 / 16 | 6 / 6 |
+| Common | 79 / 79 | 16 / 16 | 6 / 6 |
 
 Passed / run. Common: the implementation descriptor, the MuJoCo ray caster and image renderer, and mounting.
 
@@ -190,10 +197,10 @@ Passed / run. Common: the implementation descriptor, the MuJoCo ray caster and i
 
 ### windows-x64
 
-- Run: 2026-12-23 07:04 UTC — 317 of 317 tests passed
-- Binary set built 2026-12-23T07:02:55Z from implementation `947611f9`, interface (hakoniwa-sensor-adapter) `be1940d6`
-- Toolchain: Microsoft(R) C/C++ Optimizing Compiler Version 19.44.35217 for x64
-- Binary set: MANIFEST.json sha256 `6030d2a9762d70c4608e101b64f6fb36ba93da44afe2f6646f453790e026979d` (every file checked against it before the run)
+- Run: 2026-12-28 07:18 UTC — 319 of 319 tests passed
+- Binary set built 2026-12-28T07:16:18Z from implementation `16bda1f4`, interface (hakoniwa-sensor-adapter) `f91c1bc2`
+- Toolchain: Zig 0.17.1 (x86_64-windows-gnu, libc++)
+- Binary set: MANIFEST.json sha256 `e90225f72f3d4a11b43c1ec51f636197e163675780adacc4513fe9a5e43931b3` (every file checked against it before the run)
 
 | Sensor | Sensor model | On a MuJoCo model | External plugin |
 |---|---|---|---|
@@ -207,7 +214,7 @@ Passed / run. Common: the implementation descriptor, the MuJoCo ray caster and i
 | Rangefinder | 8 / 8 | 2 / 2 | — |
 | Depth camera | 9 / 9 | 4 / 4 | — |
 | RGB camera | 10 / 10 | 1 / 1 | — |
-| Common | 77 / 77 | 16 / 16 | 6 / 6 |
+| Common | 79 / 79 | 16 / 16 | 6 / 6 |
 
 Passed / run. Common: the implementation descriptor, the MuJoCo ray caster and image renderer, and mounting.
 
